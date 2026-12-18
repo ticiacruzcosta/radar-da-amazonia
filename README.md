@@ -46,4 +46,4 @@ HTML, CSS, JavaScript, Chart.js, Python (`requests`), Service Worker e Web App M
 [InfoDengue](https://info.dengue.mat.br), Ministério da Saúde, SUS e AGEVISA-RO.
 
 ## Autora
-Seu Nome Completo – 1º Hackathon Tech Girls
+Letícia Cruz Costa – 1º Hackathon Tech Girls
