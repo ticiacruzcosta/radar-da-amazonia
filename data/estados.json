@@ -1,0 +1,60 @@
+{
+  "atualizado": "17/12/2026",
+  "fonte": "infodengue",
+  "estados": [
+    {
+      "sigla": "AC",
+      "nome": "Acre",
+      "capital": "Rio Branco",
+      "codigo_ibge": 12
+    },
+    {
+      "sigla": "AP",
+      "nome": "Amapá",
+      "capital": "Macapá",
+      "codigo_ibge": 16
+    },
+    {
+      "sigla": "AM",
+      "nome": "Amazonas",
+      "capital": "Manaus",
+      "codigo_ibge": 13
+    },
+    {
+      "sigla": "MA",
+      "nome": "Maranhão",
+      "capital": "São Luís",
+      "codigo_ibge": 21
+    },
+    {
+      "sigla": "MT",
+      "nome": "Mato Grosso",
+      "capital": "Cuiabá",
+      "codigo_ibge": 51
+    },
+    {
+      "sigla": "PA",
+      "nome": "Pará",
+      "capital": "Belém",
+      "codigo_ibge": 15
+    },
+    {
+      "sigla": "RO",
+      "nome": "Rondônia",
+      "capital": "Porto Velho",
+      "codigo_ibge": 11
+    },
+    {
+      "sigla": "RR",
+      "nome": "Roraima",
+      "capital": "Boa Vista",
+      "codigo_ibge": 14
+    },
+    {
+      "sigla": "TO",
+      "nome": "Tocantins",
+      "capital": "Palmas",
+      "codigo_ibge": 17
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "niveis": {
+    "1": {"titulo": "Situação tranquila, mas não relaxe", "texto": "O mosquito continua por perto. Prevenir é mais fácil que tratar.", "acoes": ["Vire de cabeça para baixo garrafas, baldes e pneus que juntem água.", "Tampe caixas d'água e tonéis.", "Limpe calhas e pratos de plantas uma vez por semana."]},
+    "2": {"titulo": "Atenção: o mosquito está ativo", "texto": "Os casos podem aumentar nas próximas semanas. Vale reforçar os cuidados em casa.", "acoes": ["Elimine toda água parada no quintal e dentro de casa.", "Use repelente nas áreas descobertas do corpo, principalmente de manhã e fim de tarde.", "Use telas em janelas e portas, se possível."]},
+    "3": {"titulo": "Transmissão em alta: proteja sua casa", "texto": "A dengue está circulando bastante na sua cidade. Febre com dor no corpo merece atenção.", "acoes": ["Faça uma verificação de focos do mosquito em casa hoje e chame vizinhos para fazer o mesmo.", "Use repelente e roupas que cubram braços e pernas.", "Com febre, beba muito líquido, descanse e procure uma UBS para avaliação.", "Não tome aspirina nem anti-inflamatórios sem orientação médica."]},
+    "4": {"titulo": "Situação crítica: redobre os cuidados", "texto": "A cidade está em nível máximo de alerta. Quem tiver febre deve procurar atendimento sem demora.", "acoes": ["Procure uma UBS ou UPA se tiver febre e dor no corpo, sem esperar piorar.", "Beba bastante líquido e descanse.", "Não tome aspirina nem anti-inflamatórios sem orientação médica.", "Elimine os criadouros do mosquito e use repelente todos os dias."]}
+  },
+  "sinais_de_alarme": ["Dor forte e contínua na barriga", "Vômitos que não param", "Sangramento no nariz, gengiva ou nas fezes", "Sonolência, tontura ou desmaio", "Dificuldade para respirar", "Febre que passa e a pessoa piora"]
+}
