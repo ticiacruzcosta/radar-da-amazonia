@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar da Amazônia – Dengue e malária explicadas em poucas palavras</title>
+<meta name="description" content="Painel de dengue por município na Amazônia Legal, com orientações práticas, guia de malária e modo offline. Feito em Rondônia, para a Amazônia.">
+<meta name="theme-color" content="#4B6439">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#topo">Pular para o conteúdo principal</a>
+<div class="aviso" role="note">Este site é informativo e <strong>não substitui um profissional de saúde</strong>.</div>
+<p id="offline" class="offline" role="status" aria-live="polite" hidden>Você está sem internet. Mostrando os últimos dados salvos neste aparelho.</p>
+
+<header class="nav">
+  <a class="logo" href="#topo"><img src="icons/icon.svg" alt="" width="34" height="34"><span>Radar da<br>Amazônia</span></a>
+  <nav aria-label="Principal"><a href="#painel">Painel</a><a href="#prevencao">Prevenção</a><a href="#malaria">Malária</a><a href="#perguntas">Perguntas</a></nav>
+  <div class="nav-acoes">
+    <div class="seletor-local" role="search" aria-label="Selecionar município e estado">
+      <label class="sr" for="municipio">Buscar ou escolher município</label>
+      <input id="municipio" type="search" list="lista-municipios" autocomplete="off" placeholder="Buscar município…">
+      <datalist id="lista-municipios"></datalist>
+      <label class="sr" for="estado">Estado</label>
+      <select id="estado"></select>
+    </div>
+    <a class="btn btn-claro" href="#painel">Ver meu município</a>
+  </div>
+</header>
+<div id="erro-box" class="erro-box" role="alert" hidden>
+  <span id="erro-texto"></span>
+  <button type="button" id="btn-tentar" class="btn btn-claro">Tentar de novo</button>
+</div>
+<p id="status-leitor" class="sr" aria-live="polite"></p>
+
+<main id="topo" tabindex="-1">
+  <section class="hero">
+    <div>
+      <h1>Dengue e malária explicadas em poucas palavras.</h1>
+      <p>Escolha seu estado e município na Amazônia Legal, veja como está a situação e saiba o que fazer hoje. Feito em Rondônia, para a Amazônia.</p>
+      <div class="botoes"><a class="btn" href="#painel">Ver meu município</a><a class="btn btn-claro" href="#prevencao">Como me prevenir</a></div>
+    </div>
+    <div class="mascote">
+      <p class="balao">Olá! Sou o Gabi. Vamos proteger nossa comunidade?</p>
+      <img src="img/gabi.png" alt="Gabi, onça-pintada de colete verde, mascote do Radar da Amazônia" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'plano-b',textContent:'🐆'}))">
+      <div class="mini" aria-live="polite"><b id="mini-muni">…</b><span id="mini-resumo">Carregando</span><em id="mini-nivel" class="pilula"></em></div>
+    </div>
+  </section>
+
+  <section id="prevencao">
+    <h2>O que o Radar faz por você</h2>
+    <div class="grade4">
+      <article class="card">
+        <svg class="ic" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <rect x="6" y="21" width="6" height="12" rx="2" fill="#D5E2C3" stroke="#3E552E" stroke-width="1.8"/>
+          <rect x="16" y="14" width="6" height="19" rx="2" fill="#BBD0A0" stroke="#3E552E" stroke-width="1.8"/>
+          <rect x="26" y="8" width="6" height="25" rx="2" fill="#89A666" stroke="#3E552E" stroke-width="1.8"/>
+          <path d="M4 33h32" stroke="#3E552E" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <h3>Painel por município</h3>
+        <p>Gráfico semanal e tendência do seu município.</p>
+      </article>
+      <article class="card">
+        <svg class="ic" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <rect x="9" y="8" width="22" height="26" rx="4" fill="#D5E2C3" stroke="#3E552E" stroke-width="1.8"/>
+          <rect x="14" y="5" width="12" height="6" rx="2" fill="#9BB67A" stroke="#3E552E" stroke-width="1.8"/>
+          <path d="M14 17l1.8 1.8 3.2-3.4M21.5 17.5h5M14 23l1.8 1.8 3.2-3.4M21.5 23.5h5M14 29h12.5" fill="none" stroke="#3E552E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h3>Orientações práticas</h3>
+        <p>O que fazer muda conforme o nível de alerta.</p>
+      </article>
+      <article class="card">
+        <svg class="ic" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <path d="M16 7h8v9h9v8h-9v9h-8v-9H7v-8h9V7z" fill="#D5E2C3" stroke="#3E552E" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M23 32c0-6 4.5-10 11-10-1 6.5-5 10.5-11 10Z" fill="#89A666" stroke="#3E552E" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M23.5 31.5l6.5-6" stroke="#3E552E" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <h3>Guia de malária</h3>
+        <p>Sintomas, teste rápido e UBS mais próxima.</p>
+      </article>
+      <article class="card">
+        <svg class="ic" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <rect x="8" y="7" width="17" height="27" rx="3.5" fill="#D5E2C3" stroke="#3E552E" stroke-width="1.8"/>
+          <path d="M14.5 29.5h4" stroke="#3E552E" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M21 14a11 11 0 0 1 13 0M23.5 18a7 7 0 0 1 8 0M26.5 21.8a2.5 2.5 0 0 1 2 0" fill="none" stroke="#3E552E" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M20 11l14 14" stroke="#3E552E" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <h3>Modo offline</h3>
+        <p>Abre sem internet com dados salvos no aparelho.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="painel">
+    <h2 id="p-titulo">Painel</h2>
+    <div class="card painel">
+      <div class="painel-topo">
+        <h3 id="p-sub">Situação</h3>
+        <em id="p-nivel" class="pilula"></em>
+        <button type="button" id="btn-estado-inteiro" class="btn-mini" aria-pressed="false">Ver estado inteiro</button>
+        <span class="pequeno">Casos por semana</span>
+      </div>
+      <p id="aviso-escopo" class="aviso-escopo" role="note" hidden></p>
+      <div class="painel-corpo">
+        <div class="anel" id="anel" role="group" aria-label="Tendência de casos"><div class="anel-miolo"><small id="anel-lbl">Tendência</small><b id="anel-val">–</b><span class="anel-ref">últimas 3 sem.</span></div></div>
+        <div class="grafico">
+          <canvas id="grafico" role="img" aria-label="Gráfico de casos de dengue por semana" aria-describedby="grafico-desc"></canvas>
+          <p id="grafico-desc" class="sr"></p>
+        </div>
+      </div>
+      <div class="duas">
+        <div class="caixa verde"><h3>O que fazer agora</h3><p id="o-texto"></p><ul id="o-acoes"></ul></div>
+        <div class="caixa rosa"><h3>Procure atendimento imediato</h3><ul id="o-sinais"></ul></div>
+      </div>
+      <p id="atualizado" class="pequeno"></p>
+      <p id="fonte-aviso" class="pequeno"></p>
+    </div>
+  </section>
+
+  <section id="malaria">
+    <h2>Malária</h2>
+    <div class="card texto">
+      <p>Na região amazônica, febre depois de ir a áreas de mata, rio ou garimpo pode ser malária.</p>
+      <ul>
+        <li>Sintomas comuns: febre, calafrios, suor, dor de cabeça e dor no corpo.</li>
+        <li>O teste rápido e a gota espessa são oferecidos no SUS.</li>
+        <li>Procure uma UBS ou UPA logo que a febre começar. Não tome remédio por conta própria.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Mito ou verdade?</h2>
+    <div class="grade3">
+      <article class="card"><span class="selo mito">MITO</span><h3>Quem já teve dengue não pega de novo.</h3><p>Existem 4 tipos do vírus, então é possível ter dengue mais de uma vez.</p></article>
+      <article class="card"><span class="selo verdade">VERDADE</span><h3>O mosquito se cria em água limpa e parada.</h3><p>Vasos, calhas e pneus com água são criadouros comuns.</p></article>
+      <article class="card"><span class="selo verdade">VERDADE</span><h3>O teste de malária é gratuito.</h3><p>Oferecido gratuitamente pelo SUS.</p></article>
+    </div>
+  </section>
+
+  <section id="perguntas" class="faq-cta">
+    <div>
+      <h2>Perguntas frequentes</h2>
+      <details open><summary>Este site substitui uma consulta?</summary><p>Não. É informativo. Havendo sintomas, procure uma UBS ou UPA.</p></details>
+      <details><summary>Quais estados e municípios estão no painel?</summary><p>O painel cobre os 9 estados da Amazônia Legal: Acre (AC), Amapá (AP), Amazonas (AM), Maranhão (MA), Mato Grosso (MT), Pará (PA), Rondônia (RO), Roraima (RR) e Tocantins (TO). Ao todo, são 41 municípios, incluindo todas as capitais e principais cidades de cada estado (no Maranhão, São Luís). Você também pode usar o botão “Ver estado inteiro” para ver a soma dos municípios incluídos naquele estado.</p></details>
+      <details><summary>De onde vêm os dados?</summary><p>De dados abertos do InfoDengue, atualizados por semana para a Amazônia Legal. As orientações seguem materiais gerais do Ministério da Saúde e do SUS.</p></details>
+      <details><summary>Funciona sem internet?</summary><p>Sim. Depois do primeiro acesso, o site guarda os últimos dados consultados no aparelho para você abrir mesmo sem sinal.</p></details>
+      <details><summary>O site guarda meus dados pessoais?</summary><p>Não. Ele usa só dados públicos por município e não pede nenhuma informação sua.</p></details>
+    </div>
+    <div class="cta"><h2>Proteja sua casa e sua comunidade</h2><p>Veja agora como está a situação no seu município.</p><a class="btn btn-claro" href="#painel">Ver meu município</a></div>
+  </section>
+</main>
+
+<footer>
+  <p><b>Radar da Amazônia</b> · Feito em Rondônia, para a Amazônia</p>
+  <p>Cobertura: 9 estados da Amazônia Legal (AC, AM, AP, MA, MT, PA, RO, RR e TO)</p>
+  <p>Fontes oficiais: <a href="https://info.dengue.mat.br" rel="noopener">InfoDengue</a>, Ministério da Saúde, SUS, AGEVISA-RO · Código aberto · 1º Hackathon Tech Girls</p>
+</footer>
+
+<script src="js/chart.umd.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
