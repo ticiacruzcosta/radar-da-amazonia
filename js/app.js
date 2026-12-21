@@ -454,12 +454,34 @@ function renderizarPainel({ rotuloMini, titulo, subtitulo, nivel, rotuloNivel, s
     elAviso.hidden = true;
   }
 
-  $('anel').style.setProperty('--pct', v === null ? 0 : Math.min(Math.abs(v), 100));
-  $('anel-val').textContent = v === null ? '–' : (v > 0 ? '+' : '') + v + '%';
-  $('anel-lbl').textContent = v === null ? 'Sem tendência' : v > 15 ? 'Casos em alta' : v < -15 ? 'Casos em queda' : 'Casos estáveis';
-
   const semRec = semanas.slice(-8);
   const casRec = casos.slice(-8);
+  const ultCasos = casRec.length ? casRec[casRec.length - 1] : 0;
+  const ultSem = semRec.length ? semRec[semRec.length - 1] : '';
+  const totalPeriodo = casRec.reduce((s, x) => s + x, 0);
+  const mediaPeriodo = casRec.length ? Math.round(totalPeriodo / casRec.length) : 0;
+  const picoPeriodo = casRec.length ? Math.max(...casRec) : 0;
+
+  const elSemLbl = $('stat-sem-lbl');
+  if (elSemLbl) elSemLbl.textContent = ultSem && typeof formatarDataCurta === 'function'
+    ? 'Última semana (' + formatarDataCurta(ultSem) + ')'
+    : 'Última semana';
+  const elUlt = $('stat-ult');
+  if (elUlt) elUlt.textContent = String(ultCasos);
+  const elVar = $('stat-var');
+  if (elVar) {
+    if (v === null) elVar.textContent = 'Poucos casos recentes';
+    else if (v > 0) elVar.textContent = '↑ +' + v + '% nas últimas 3 sem.';
+    else if (v < 0) elVar.textContent = '↓ ' + Math.abs(v) + '% nas últimas 3 sem.';
+    else elVar.textContent = 'Estável nas últimas 3 sem.';
+  }
+  const elTotLbl = $('stat-tot-lbl');
+  if (elTotLbl) elTotLbl.textContent = 'Total em ' + casRec.length + ' semanas';
+  const elTot = $('stat-total');
+  if (elTot) elTot.textContent = String(totalPeriodo);
+  const elRes = $('stat-resumo');
+  if (elRes) elRes.innerHTML = 'Média <strong>' + mediaPeriodo + '/sem.</strong> · Pico <strong>' + picoPeriodo + '</strong>';
+
   desenharGrafico(semRec, casRec, cor);
 
   // Descrição textual acessível do gráfico para leitores de tela
@@ -1161,9 +1183,12 @@ function configurarTema() {
     if (metaTema) metaTema.setAttribute('content', escuro ? '#121911' : '#4B6439');
 
     if (ultimoPainel) {
-      document.documentElement.style.setProperty('--cor-nivel', corDoNivel(ultimoPainel.nivel));
+      const novaCor = corDoNivel(ultimoPainel.nivel);
+      document.documentElement.style.setProperty('--cor-nivel', novaCor);
+      if (typeof redesenharGraficoTema === 'function') redesenharGraficoTema(novaCor);
+    } else if (typeof redesenharGraficoTema === 'function') {
+      redesenharGraficoTema();
     }
-    if (typeof redesenharGraficoTema === 'function') redesenharGraficoTema();
 
     if (salvar) {
       try { localStorage.setItem(CHAVE_TEMA, escuro ? 'escuro' : 'claro'); } catch (e) {}
