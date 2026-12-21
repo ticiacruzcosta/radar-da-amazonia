@@ -457,32 +457,22 @@ function renderizarPainel({ rotuloMini, titulo, subtitulo, nivel, rotuloNivel, s
   const semRec = semanas.slice(-8);
   const casRec = casos.slice(-8);
   const ultCasos = casRec.length ? casRec[casRec.length - 1] : 0;
-  const ultSem = semRec.length ? semRec[semRec.length - 1] : '';
   const totalPeriodo = casRec.reduce((s, x) => s + x, 0);
-  const mediaPeriodo = casRec.length ? Math.round(totalPeriodo / casRec.length) : 0;
-  const picoPeriodo = casRec.length ? Math.max(...casRec) : 0;
 
-  const elSemLbl = $('stat-sem-lbl');
-  if (elSemLbl) elSemLbl.textContent = ultSem && typeof formatarDataCurta === 'function'
-    ? 'Última semana (' + formatarDataCurta(ultSem) + ')'
-    : 'Última semana';
-  const elUlt = $('stat-ult');
-  if (elUlt) elUlt.textContent = String(ultCasos);
+  const elLinha = $('stat-resumo-linha');
+  if (elLinha) {
+    elLinha.textContent = ultCasos + (ultCasos === 1 ? ' caso' : ' casos') + ' na última semana · Total (' + casRec.length + ' sem.): ' + totalPeriodo;
+  }
   const elVar = $('stat-var');
   if (elVar) {
     if (v === null) elVar.textContent = 'Poucos casos recentes';
-    else if (v > 0) elVar.textContent = '↑ +' + v + '% nas últimas 3 sem.';
-    else if (v < 0) elVar.textContent = '↓ ' + Math.abs(v) + '% nas últimas 3 sem.';
-    else elVar.textContent = 'Estável nas últimas 3 sem.';
+    else if (v > 0) elVar.textContent = '↑ +' + v + '% (3 sem.)';
+    else if (v < 0) elVar.textContent = '↓ ' + Math.abs(v) + '% (3 sem.)';
+    else elVar.textContent = 'Estável (3 sem.)';
   }
-  const elTotLbl = $('stat-tot-lbl');
-  if (elTotLbl) elTotLbl.textContent = 'Total em ' + casRec.length + ' semanas';
-  const elTot = $('stat-total');
-  if (elTot) elTot.textContent = String(totalPeriodo);
-  const elRes = $('stat-resumo');
-  if (elRes) elRes.innerHTML = 'Média <strong>' + mediaPeriodo + '/sem.</strong> · Pico <strong>' + picoPeriodo + '</strong>';
 
   desenharGrafico(semRec, casRec, cor);
+  renderizarComparacaoEstado(estadoAtual);
 
   // Descrição textual acessível do gráfico para leitores de tela
   const descEl = $('grafico-desc');
@@ -516,6 +506,78 @@ function renderizarPainel({ rotuloMini, titulo, subtitulo, nivel, rotuloNivel, s
   };
   atualizarLinksUBS();
   pararAudio();
+}
+
+function renderizarComparacaoEstado(uf) {
+  const cont = $('lista-cidades');
+  const titulo = $('cidades-titulo');
+  const nota = $('cidades-nota');
+  const dadosEstado = cacheEstados[uf];
+  if (!cont || !dadosEstado) return;
+
+  const nomeEstado = dadosEstado.nome || uf;
+  if (titulo) titulo.textContent = 'Cidades em ' + nomeEstado;
+
+  const escuro = document.documentElement.dataset.tema === 'escuro';
+  const barraNeutra = escuro ? '#314030' : '#DCE3D2';
+
+  const lista = Object.entries(dadosEstado.municipios || {}).map(([nome, m]) => ({
+    nome,
+    ult: m.casos.length ? (Number(m.casos[m.casos.length - 1]) || 0) : 0,
+    nv: m.nivel.length ? (m.nivel[m.nivel.length - 1] || 1) : 1,
+  })).sort((a, b) => (b.ult - a.ult) || ordenarPt(a.nome, b.nome));
+
+  const maxCasos = Math.max(...lista.map((x) => x.ult), 1);
+  cont.textContent = '';
+
+  lista.forEach((item) => {
+    const ativa = !modoEstadoInteiro && item.nome === municipioAtual;
+    const corItem = corDoNivel(item.nv);
+    const pct = item.ult === 0 ? 4 : Math.max(8, Math.round((item.ult / maxCasos) * 100));
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cid-row' + (ativa ? ' ativa' : '');
+    btn.setAttribute('aria-pressed', ativa ? 'true' : 'false');
+
+    const cab = document.createElement('div');
+    cab.className = 'cid-cab';
+    const spNome = document.createElement('span');
+    spNome.className = 'cid-nome';
+    spNome.textContent = item.nome;
+    const spVal = document.createElement('span');
+    spVal.className = 'cid-val';
+    spVal.style.color = corItem;
+    spVal.textContent = item.ult + (item.ult === 1 ? ' caso' : ' casos');
+    cab.append(spNome, spVal);
+
+    const trilha = document.createElement('div');
+    trilha.className = 'cid-trilha';
+    const fill = document.createElement('div');
+    fill.className = 'cid-fill';
+    fill.style.width = pct + '%';
+    fill.style.background = ativa ? corItem : barraNeutra;
+    trilha.appendChild(fill);
+
+    btn.append(cab, trilha);
+    btn.addEventListener('click', () => {
+      const campoMuni = $('municipio');
+      if (campoMuni) campoMuni.value = item.nome;
+      limparAvisoBusca();
+      mostrar(uf, item.nome);
+    });
+    cont.appendChild(btn);
+  });
+
+  if (nota) {
+    if (lista.length <= 1) {
+      nota.textContent = 'No momento, apenas ' + (lista[0] ? lista[0].nome : 'esta cidade') + ' está incluída para ' + nomeEstado + '.';
+      nota.hidden = false;
+    } else {
+      nota.textContent = 'Clique em uma cidade para ver o painel dela.';
+      nota.hidden = false;
+    }
+  }
 }
 
 function mostrar(uf, nome) {
@@ -1186,6 +1248,7 @@ function configurarTema() {
       const novaCor = corDoNivel(ultimoPainel.nivel);
       document.documentElement.style.setProperty('--cor-nivel', novaCor);
       if (typeof redesenharGraficoTema === 'function') redesenharGraficoTema(novaCor);
+      renderizarComparacaoEstado(estadoAtual);
     } else if (typeof redesenharGraficoTema === 'function') {
       redesenharGraficoTema();
     }

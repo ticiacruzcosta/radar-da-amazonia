@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#4B6439">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css?v=42">
+<link rel="stylesheet" href="css/style.css?v=43">
 <script>try{var t=localStorage.getItem('radar_tema_v1');if(t==='escuro'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.tema='escuro';}catch(e){}</script>
 </head>
 <body>
@@ -88,7 +88,44 @@
           <h3 id="p-sub">Situação</h3>
           <em id="p-nivel" class="pilula"></em>
           <button type="button" id="btn-estado-inteiro" class="btn-mini" aria-pressed="false">Ver estado inteiro</button>
-          <span class="pequeno">Casos por semana</span>
+          <span class="pequeno">Últimas 8 semanas</span>
+        </div>
+
+        <p id="aviso-escopo" class="aviso-escopo" role="note" hidden></p>
+        <div class="painel-corpo">
+          <div class="grafico-box">
+            <div class="grafico-topo">
+              <div>
+                <span class="grafico-titulo">Casos por semana</span>
+                <p id="stat-resumo-linha" class="grafico-sub">Carregando…</p>
+              </div>
+              <span id="stat-var" class="stat-delta"></span>
+            </div>
+            <div class="grafico">
+              <canvas id="grafico" role="img" aria-label="Gráfico de casos de dengue por semana" aria-describedby="grafico-desc"></canvas>
+              <p id="grafico-desc" class="sr"></p>
+            </div>
+          </div>
+
+          <div class="cidades-box">
+            <div class="grafico-topo">
+              <span id="cidades-titulo" class="grafico-titulo">Cidades no estado</span>
+              <span class="cidades-dica">última semana</span>
+            </div>
+            <div id="lista-cidades" class="lista-cidades" role="group" aria-label="Comparação entre cidades do estado"></div>
+            <p id="cidades-nota" class="pequeno" hidden></p>
+          </div>
+        </div>
+        <div class="duas">
+          <div class="caixa verde"><h3>O que fazer agora</h3><p id="o-texto"></p><ul id="o-acoes"></ul></div>
+          <div class="caixa rosa">
+            <h3>Procure atendimento imediato</h3>
+            <ul id="o-sinais"></ul>
+            <div class="emergencia-links">
+              <a href="tel:192">Ligar 192 (SAMU)</a>
+              <a href="tel:136">Disque Saúde 136</a>
+            </div>
+          </div>
         </div>
 
         <div class="acoes-rapidas" role="group" aria-label="Ações rápidas do painel">
@@ -108,52 +145,6 @@
             <svg class="ic-btn" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
             UBS / UPA próxima
           </a>
-        </div>
-
-        <p id="aviso-escopo" class="aviso-escopo" role="note" hidden></p>
-        <div class="painel-corpo">
-          <div class="painel-stats">
-            <div class="stat-card">
-              <div class="stat-info">
-                <span id="stat-sem-lbl" class="stat-lbl">Última semana</span>
-                <div class="stat-num-row"><strong id="stat-ult" class="stat-num">–</strong><span class="stat-un">casos</span></div>
-                <span id="stat-var" class="stat-delta">Carregando</span>
-              </div>
-              <div id="spark-area" class="stat-spark" aria-hidden="true"></div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-info">
-                <span id="stat-tot-lbl" class="stat-lbl">Total em 8 semanas</span>
-                <div class="stat-num-row"><strong id="stat-total" class="stat-num stat-num-neutro">–</strong><span class="stat-un">casos</span></div>
-                <span id="stat-resumo" class="stat-sub">Média – · Pico –</span>
-              </div>
-              <div id="spark-bars" class="stat-spark" aria-hidden="true"></div>
-            </div>
-          </div>
-          <div class="grafico-box">
-            <div class="grafico-topo">
-              <span class="grafico-titulo">Casos por semana</span>
-              <div class="grafico-legenda" aria-hidden="true">
-                <span><i class="leg-quad leg-base"></i> Anteriores</span>
-                <span><i class="leg-quad leg-atual"></i> Última semana</span>
-              </div>
-            </div>
-            <div class="grafico">
-              <canvas id="grafico" role="img" aria-label="Gráfico de casos de dengue por semana" aria-describedby="grafico-desc"></canvas>
-              <p id="grafico-desc" class="sr"></p>
-            </div>
-          </div>
-        </div>
-        <div class="duas">
-          <div class="caixa verde"><h3>O que fazer agora</h3><p id="o-texto"></p><ul id="o-acoes"></ul></div>
-          <div class="caixa rosa">
-            <h3>Procure atendimento imediato</h3>
-            <ul id="o-sinais"></ul>
-            <div class="emergencia-links">
-              <a href="tel:192">Ligar 192 (SAMU)</a>
-              <a href="tel:136">Disque Saúde 136</a>
-            </div>
-          </div>
         </div>
         <p id="atualizado" class="pequeno"></p>
         <p id="fonte-aviso" class="pequeno"></p>
@@ -571,7 +562,7 @@
 </footer>
 
 <script src="js/chart.umd.js"></script>
-<script src="js/charts.js?v=42"></script>
-<script src="js/app.js?v=42"></script>
+<script src="js/charts.js?v=43"></script>
+<script src="js/app.js?v=43"></script>
 </body>
 </html>

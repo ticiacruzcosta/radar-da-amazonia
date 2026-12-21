@@ -124,8 +124,6 @@ function desenharGrafico(semanas, casos, cor) {
     return i === semanas.length - 1 ? [dt, 'atual'] : dt;
   });
 
-  desenharSparklines(casos, cor);
-
   const config = {
     type: 'bar',
     plugins: [pluginValoresBarras],
