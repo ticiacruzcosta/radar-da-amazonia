@@ -147,7 +147,7 @@ radar-da-amazonia/
 
 ---
 
-## Aviso de privacidade e saúde
+## Aviso de privacidade e Saúde
 
 - **Saúde:** este projeto tem caráter **exclusivamente informativo e educativo** e **não substitui consulta médica, diagnóstico ou exame laboratorial**. Em caso de sintomas ou sinais de alarme, procure uma UBS/UPA ou ligue **192 (SAMU)** / **136 (Disque Saúde)**.
 - **Privacidade:** o aplicativo **não coleta, não solicita e não envia dados pessoais** para nenhum servidor externo. Preferências de interface (tema, tamanho de fonte, último local visualizado e marcações do checklist) ficam armazenadas **somente no `localStorage` do próprio aparelho**.
