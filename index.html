@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Radar da Amazônia – Dengue e malária explicadas em poucas palavras</title>
+<title>Radar da Amazônia – Acompanhe a dengue e a malária no seu município</title>
 <meta name="description" content="Painel de dengue por município na Amazônia Legal, com triagem educativa, áudio offline, compartilhamento no WhatsApp, guia de malária e modo offline. Feito em Rondônia, para a Amazônia.">
 <meta name="theme-color" content="#4B6439">
 <link rel="manifest" href="manifest.json">
@@ -59,17 +59,28 @@
   <div id="aba-painel" class="aba-conteudo" role="tabpanel" aria-labelledby="tab-painel">
     <section class="hero">
       <div>
-        <h1>Dengue e malária explicadas em poucas palavras.</h1>
-        <p>Escolha seu estado e município na Amazônia Legal, veja como está a situação e saiba o que fazer hoje. Feito em Rondônia, para a Amazônia.</p>
+        <p class="hero-selo"><span class="ponto-vivo" aria-hidden="true"></span>Amazônia Legal · Dados oficiais do InfoDengue</p>
+        <h1>Acompanhe a dengue e a malária <span class="destaque">no seu município.</span></h1>
+        <p class="hero-desc">Escolha seu estado e município na Amazônia Legal, veja como está a situação e saiba o que fazer hoje. Feito em Rondônia, para a Amazônia.</p>
         <div class="botoes">
           <a class="btn" href="#painel-secao">Ver painel da cidade</a>
           <button type="button" class="btn btn-claro" data-ir-aba="sintomas">Estou com sintomas</button>
         </div>
+        <div class="hero-provas" aria-label="Resumo da cobertura do projeto">
+          <span><strong>9 estados</strong> da Amazônia Legal</span>
+          <span><strong>41 municípios</strong> no painel</span>
+          <span><strong>100% gratuito</strong> e offline</span>
+        </div>
       </div>
       <div class="mascote">
+        <div class="mascote-halo" aria-hidden="true"></div>
+        <svg class="mascote-folhas" viewBox="0 0 220 220" fill="none" aria-hidden="true" focusable="false">
+          <path d="M25 180C20 130 55 95 100 90c-5 45-35 78-75 90Z" stroke="currentColor" stroke-width="2"/>
+          <path d="M195 45C160 55 138 85 135 120c32-6 56-32 60-75Z" stroke="currentColor" stroke-width="2"/>
+        </svg>
         <p class="balao">Olá! Sou o Gabi. Vamos proteger nossa comunidade?</p>
         <img src="img/gabi.png" alt="Gabi, onça-pintada de colete verde, mascote do Radar da Amazônia" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'plano-b',textContent:'🐆'}))">
-        <div class="mini" aria-live="polite"><b id="mini-muni">…</b><span id="mini-resumo">Carregando</span><em id="mini-nivel" class="pilula"></em></div>
+        <div class="mini" aria-live="polite"><span class="mini-rotulo">Situação agora</span><b id="mini-muni">…</b><span id="mini-resumo">Carregando</span><em id="mini-nivel" class="pilula"></em></div>
       </div>
     </section>
 
