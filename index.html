@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#4B6439">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css?v=38">
+<link rel="stylesheet" href="css/style.css?v=39">
 <script>try{var t=localStorage.getItem('radar_tema_v1');if(t==='escuro'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.tema='escuro';}catch(e){}</script>
 </head>
 <body>
@@ -407,12 +407,19 @@
     </section>
 
     <section>
-      <div class="quiz-topo">
-        <p id="quiz-placar" class="pequeno" aria-live="polite">Respondidas: 0 de 4 · Acertos: 0</p>
-        <button type="button" id="btn-reiniciar-quiz" class="btn-mini">Jogar de novo</button>
+      <div class="card quiz-placar-box">
+        <div class="quiz-topo">
+          <p id="quiz-placar" class="pequeno" aria-live="polite">Respondidas: 0 de 4 · Acertos: 0</p>
+          <button type="button" id="btn-reiniciar-quiz" class="btn-mini">Jogar de novo</button>
+        </div>
+        <div class="progresso-barra triagem-barra" role="progressbar" aria-label="Progresso do quiz" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="quiz-barra">
+          <div class="progresso-fill" id="quiz-fill"></div>
+        </div>
+        <p id="quiz-final" class="quiz-final" aria-live="polite" hidden></p>
       </div>
       <div class="grade2" id="quiz-lista">
         <article class="card quiz-card" data-resposta="mito">
+          <span class="quiz-num">Pergunta 1 de 4</span>
           <h3>Quem já teve dengue não pega de novo.</h3>
           <div class="quiz-botoes">
             <button type="button" class="btn-quiz" data-escolha="mito">É Mito</button>
@@ -426,6 +433,7 @@
         </article>
 
         <article class="card quiz-card" data-resposta="verdade">
+          <span class="quiz-num">Pergunta 2 de 4</span>
           <h3>O mosquito da dengue se cria em água limpa e parada.</h3>
           <div class="quiz-botoes">
             <button type="button" class="btn-quiz" data-escolha="mito">É Mito</button>
@@ -439,6 +447,7 @@
         </article>
 
         <article class="card quiz-card" data-resposta="verdade">
+          <span class="quiz-num">Pergunta 3 de 4</span>
           <h3>O teste e o tratamento de malária são gratuitos no SUS.</h3>
           <div class="quiz-botoes">
             <button type="button" class="btn-quiz" data-escolha="mito">É Mito</button>
@@ -452,6 +461,7 @@
         </article>
 
         <article class="card quiz-card" data-resposta="mito">
+          <span class="quiz-num">Pergunta 4 de 4</span>
           <h3>Com suspeita de dengue, pode tomar qualquer anti-inflamatório para a dor.</h3>
           <div class="quiz-botoes">
             <button type="button" class="btn-quiz" data-escolha="mito">É Mito</button>
@@ -518,7 +528,7 @@
 </footer>
 
 <script src="js/chart.umd.js"></script>
-<script src="js/charts.js?v=38"></script>
-<script src="js/app.js?v=38"></script>
+<script src="js/charts.js?v=39"></script>
+<script src="js/app.js?v=39"></script>
 </body>
 </html>

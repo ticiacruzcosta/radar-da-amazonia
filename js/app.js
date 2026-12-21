@@ -1020,7 +1020,25 @@ function configurarQuiz() {
   const atualizarPlacar = () => {
     const resp = cards.filter((c) => c.dataset.respondido === '1').length;
     const certos = cards.filter((c) => c.classList.contains('acertou')).length;
+    const pct = Math.round((resp / cards.length) * 100);
     $('quiz-placar').textContent = 'Respondidas: ' + resp + ' de ' + cards.length + ' · Acertos: ' + certos;
+    const fill = $('quiz-fill');
+    if (fill) fill.style.width = pct + '%';
+    const barra = $('quiz-barra');
+    if (barra) barra.setAttribute('aria-valuenow', String(resp));
+
+    const fim = $('quiz-final');
+    if (fim) {
+      if (resp === cards.length) {
+        fim.textContent = certos === cards.length
+          ? 'Parabéns! Você acertou todas (' + certos + ' de ' + cards.length + '). Compartilhe esse cuidado com sua família!'
+          : 'Você concluiu o quiz com ' + certos + ' de ' + cards.length + ' acertos. Vale revisar as explicações acima!';
+        fim.hidden = false;
+      } else {
+        fim.hidden = true;
+        fim.textContent = '';
+      }
+    }
   };
 
   cards.forEach((card) => {

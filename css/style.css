@@ -238,14 +238,20 @@ h2{font-size:clamp(1.25rem,4.5vw,1.55rem);font-weight:800;letter-spacing:-.02em;
 .acoes-malaria{margin-top:1.25rem}
 
 /* Quiz interativo Mito ou Verdade (Aba Perguntas) */
-.quiz-topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.65rem;margin-bottom:.9rem}
-.quiz-topo .pequeno{margin-top:0;font-weight:600;color:var(--tinta)}
+.quiz-placar-box{padding:1rem 1.2rem;margin-bottom:1rem}
+.quiz-topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.65rem;margin-bottom:.6rem}
+.quiz-topo .pequeno{margin-top:0;font-size:.9rem;font-weight:700;color:var(--tinta)}
+.quiz-placar-box .triagem-barra{margin-bottom:0}
+.quiz-final{margin:.75rem 0 0;padding:.65rem .9rem;border-radius:10px;background:var(--verde-caixa-bg);border:1px solid var(--verde-caixa-borda);border-left:4px solid var(--floresta);font-size:.9rem;font-weight:600;color:var(--tinta)}
+.quiz-final[hidden]{display:none}
 .grade2{display:grid;grid-template-columns:minmax(0,1fr);gap:.9rem}
-.quiz-card{display:flex;flex-direction:column;gap:.8rem;padding:1.2rem}
-.quiz-card h3{margin:0;font-size:1rem;line-height:1.35}
-.quiz-botoes{display:flex;gap:.55rem}
-.btn-quiz{flex:1 1 0;min-height:44px;padding:.45rem .8rem;border-radius:12px;border:1.5px solid #CFC8B6;background:#F9F7F1;color:var(--tinta);font-family:inherit;font-size:.9rem;font-weight:700;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
-.btn-quiz:hover:not(:disabled){background:var(--folha);border-color:var(--floresta)}
+.quiz-card{display:flex;flex-direction:column;gap:.75rem;padding:1.25rem;border-top:3px solid transparent;transition:border-color .18s ease,box-shadow .18s ease}
+.quiz-num{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mudo)}
+.quiz-card h3{margin:0;font-size:1.02rem;line-height:1.35}
+.quiz-botoes{display:flex;gap:.55rem;margin-top:auto}
+.btn-quiz{flex:1 1 0;min-height:44px;padding:.45rem .8rem;border-radius:10px;border:1.5px solid #CFC8B6;background:#F9F7F1;color:var(--tinta);font-family:inherit;font-size:.88rem;font-weight:700;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.btn-quiz[data-escolha="mito"]:hover:not(:disabled){background:var(--rosa-caixa-bg);border-color:var(--n4);color:var(--n4)}
+.btn-quiz[data-escolha="verdade"]:hover:not(:disabled){background:var(--folha);border-color:var(--floresta);color:var(--floresta)}
 .btn-quiz:disabled{opacity:.65;cursor:default}
 .btn-quiz.escolhido-certo{background:var(--n1);border-color:var(--n1);color:#fff;opacity:1}
 .btn-quiz.escolhido-errado{background:var(--n4);border-color:var(--n4);color:#fff;opacity:1}
