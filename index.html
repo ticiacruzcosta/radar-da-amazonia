@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#4B6439">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css?v=44">
+<link rel="stylesheet" href="css/style.css?v=45">
 <script>try{var t=localStorage.getItem('radar_tema_v1');if(t==='escuro'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.tema='escuro';}catch(e){}</script>
 </head>
 <body>
@@ -78,6 +78,69 @@
         <p class="balao">Olá! Sou o Gabi. Vamos proteger nossa comunidade?</p>
         <img src="img/gabi.png" alt="Gabi, onça-pintada de colete verde, mascote do Radar da Amazônia" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'plano-b',textContent:'🐆'}))">
         <div class="mini" aria-live="polite"><span class="mini-rotulo">Situação agora</span><b id="mini-muni">…</b><span id="mini-resumo">Carregando</span><em id="mini-nivel" class="pilula"></em></div>
+      </div>
+    </section>
+
+    <section id="mapa-secao">
+      <div class="card mapa-card">
+        <div class="mapa-topo">
+          <div>
+            <h2>Mapa da Amazônia Legal</h2>
+            <p class="pequeno">Clique em qualquer estado para ver o painel. As cores mostram o maior nível de alerta atual em cada estado.</p>
+          </div>
+          <div id="mapa-info" class="mapa-info" aria-live="polite">
+            <b id="mapa-uf-nome">Rondônia (RO)</b>
+            <em id="mapa-uf-nivel" class="pilula">Carregando…</em>
+          </div>
+        </div>
+
+        <div class="mapa-wrap">
+          <svg id="mapa-amazonia" class="mapa-svg" viewBox="0 0 640 500" role="group" aria-label="Mapa interativo dos 9 estados da Amazônia Legal">
+            <g class="mapa-uf" data-uf="RR" role="button" tabindex="0" aria-label="Roraima" aria-pressed="false">
+              <path d="M 196.4,47.2 L 270.9,25.8 L 289.1,56.9 L 303.6,101.5 L 292.7,136.5 L 254.5,157.8 L 238.2,142.3 L 209.1,97.6 Z"/>
+              <text x="252" y="96">RR</text>
+            </g>
+            <g class="mapa-uf" data-uf="AP" role="button" tabindex="0" aria-label="Amapá" aria-pressed="false">
+              <path d="M 378.2,82.1 L 436.4,41.4 L 465.5,86.0 L 456.4,122.9 L 432.7,142.3 L 410.9,150.0 L 378.2,117.0 Z"/>
+              <text x="422" y="106">AP</text>
+            </g>
+            <g class="mapa-uf" data-uf="AM" role="button" tabindex="0" aria-label="Amazonas" aria-pressed="false">
+              <path d="M 101.8,268.4 L 30.9,272.3 L 45.5,210.2 L 103.6,208.3 L 110.9,155.9 L 154.5,97.6 L 196.4,84.1 L 196.4,47.2 L 209.1,97.6 L 238.2,142.3 L 254.5,157.8 L 292.7,136.5 L 303.6,101.5 L 341.8,155.9 L 354.5,177.2 L 327.3,227.7 L 318.2,270.4 L 285.5,317.0 L 252.7,297.6 L 220.0,280.1 L 185.5,301.4 L 163.6,317.0 Z"/>
+              <text x="208" y="216">AM</text>
+            </g>
+            <g class="mapa-uf" data-uf="PA" role="button" tabindex="0" aria-label="Pará" aria-pressed="false">
+              <path d="M 303.6,101.5 L 354.5,84.1 L 378.2,82.1 L 378.2,117.0 L 410.9,150.0 L 432.7,142.3 L 456.4,122.9 L 492.7,138.4 L 536.4,148.1 L 529.1,194.7 L 500.0,223.8 L 489.1,231.6 L 480.0,272.3 L 461.8,317.0 L 376.4,317.0 L 318.2,270.4 L 327.3,227.7 L 354.5,177.2 L 341.8,155.9 Z"/>
+              <text x="415" y="218">PA</text>
+            </g>
+            <g class="mapa-uf" data-uf="MA" role="button" tabindex="0" aria-label="Maranhão" aria-pressed="false">
+              <path d="M 536.4,148.1 L 569.1,175.3 L 614.5,181.1 L 596.4,225.7 L 589.1,268.4 L 552.7,311.1 L 540.0,324.7 L 520.0,285.9 L 510.9,252.9 L 489.1,231.6 L 500.0,223.8 L 529.1,194.7 Z"/>
+              <text x="556" y="232">MA</text>
+            </g>
+            <g class="mapa-uf" data-uf="AC" role="button" tabindex="0" aria-label="Acre" aria-pressed="false">
+              <path d="M 30.9,272.3 L 101.8,268.4 L 163.6,317.0 L 154.5,330.5 L 109.1,340.3 L 80.0,317.0 L 45.5,309.2 Z"/>
+              <text x="98" y="308">AC</text>
+            </g>
+            <g class="mapa-uf" data-uf="RO" role="button" tabindex="0" aria-label="Rondônia" aria-pressed="true">
+              <path d="M 163.6,317.0 L 185.5,301.4 L 220.0,280.1 L 252.7,297.6 L 285.5,317.0 L 278.2,371.3 L 250.9,390.7 L 203.6,367.4 L 185.5,332.5 Z"/>
+              <text x="230" y="340">RO</text>
+            </g>
+            <g class="mapa-uf" data-uf="MT" role="button" tabindex="0" aria-label="Mato Grosso" aria-pressed="false">
+              <path d="M 285.5,317.0 L 318.2,270.4 L 376.4,317.0 L 461.8,317.0 L 452.7,381.0 L 447.3,435.4 L 407.3,474.2 L 360.0,468.4 L 321.8,472.2 L 312.7,441.2 L 280.0,427.6 L 278.2,371.3 Z"/>
+              <text x="368" y="394">MT</text>
+            </g>
+            <g class="mapa-uf" data-uf="TO" role="button" tabindex="0" aria-label="Tocantins" aria-pressed="false">
+              <path d="M 489.1,231.6 L 510.9,252.9 L 520.0,285.9 L 540.0,324.7 L 529.1,377.1 L 496.4,386.8 L 452.7,381.0 L 461.8,317.0 L 480.0,272.3 Z"/>
+              <text x="497" y="328">TO</text>
+            </g>
+          </svg>
+        </div>
+
+        <ul class="mapa-legenda" aria-label="Legenda dos níveis de alerta">
+          <li><span class="leg-cor leg-n1" aria-hidden="true"></span>Verde (baixo)</li>
+          <li><span class="leg-cor leg-n2" aria-hidden="true"></span>Amarelo (atenção)</li>
+          <li><span class="leg-cor leg-n3" aria-hidden="true"></span>Laranja (alta)</li>
+          <li><span class="leg-cor leg-n4" aria-hidden="true"></span>Vermelho (crítico)</li>
+        </ul>
       </div>
     </section>
 
@@ -562,7 +625,7 @@
 </footer>
 
 <script src="js/chart.umd.js"></script>
-<script src="js/charts.js?v=44"></script>
-<script src="js/app.js?v=44"></script>
+<script src="js/charts.js?v=45"></script>
+<script src="js/app.js?v=45"></script>
 </body>
 </html>

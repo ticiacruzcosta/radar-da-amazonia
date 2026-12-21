@@ -21,6 +21,7 @@ O painel cobre os **9 estados da Amazônia Legal**, com **41 municípios** (toda
 
 ## Funcionalidades
 - Navegação por **abas reais de aplicativo** (`Painel`, `Sintomas`, `Prevenção`, `Guia` e `Perguntas`) com acessibilidade completa por teclado
+- **Mapa interativo da Amazônia Legal (SVG clicável)** com os 9 estados coloridos dinamicamente pelo maior nível de alerta atual (100% offline)
 - Escolha de estado e busca de município da Amazônia Legal, com gráfico semanal de casos e visão **Estado inteiro**
 - Resumo automático em uma frase (subindo, estável ou caindo) e nível de alerta (1 a 4)
 - **Leitura em áudio (`pt-BR`)** do resumo e das orientações (funciona até offline)

@@ -154,6 +154,59 @@ h2{font-size:clamp(1.25rem,4.5vw,1.55rem);font-weight:800;letter-spacing:-.02em;
 .card p{font-size:.9rem;line-height:1.48;color:var(--mudo)}
 .ic{width:42px;height:42px;flex-shrink:0}
 
+/* Mapa interativo da Amazônia Legal (SVG clicável) */
+.mapa-card{padding:1.25rem;box-shadow:var(--sombra)}
+.mapa-topo{display:flex;flex-direction:column;gap:.75rem;margin-bottom:1rem}
+.mapa-topo h2{margin-bottom:.25rem}
+.mapa-topo .pequeno{margin-top:0}
+.mapa-info{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.55rem .85rem;border-radius:12px;background:#F6F2E9;border:1px solid var(--borda);align-self:flex-start}
+.mapa-info b{font-size:.9rem;color:var(--tinta)}
+.mapa-info .pilula{--cor-nivel:var(--n1)}
+.mapa-info .pilula[data-nivel="1"]{--cor-nivel:var(--n1)}
+.mapa-info .pilula[data-nivel="2"]{--cor-nivel:var(--n2)}
+.mapa-info .pilula[data-nivel="3"]{--cor-nivel:var(--n3)}
+.mapa-info .pilula[data-nivel="4"]{--cor-nivel:var(--n4)}
+
+.mapa-wrap{width:100%;max-width:560px;margin:0 auto;padding:.35rem 0}
+.mapa-svg{width:100%;height:auto;display:block;overflow:visible}
+.mapa-uf{cursor:pointer;outline:none}
+.mapa-uf path{fill:#D8DEC9;stroke:#FCFBF7;stroke-width:2.5;stroke-linejoin:round;transition:fill .18s ease,stroke .18s ease,stroke-width .18s ease,filter .18s ease}
+.mapa-uf text{font:800 16px system-ui,-apple-system,"Segoe UI",sans-serif;fill:#263320;text-anchor:middle;dominant-baseline:central;pointer-events:none;user-select:none;transition:fill .18s ease}
+
+/* Cores semânticas por maior nível de alerta do estado */
+.mapa-uf[data-nivel="1"] path{fill:#95BC81}
+.mapa-uf[data-nivel="2"] path{fill:#E8C666}
+.mapa-uf[data-nivel="3"] path{fill:#E4925B}
+.mapa-uf[data-nivel="4"] path{fill:#DD6F63}
+.mapa-uf[data-nivel="4"] text{fill:#fff}
+
+.mapa-uf:hover path,.mapa-uf:focus-visible path{filter:brightness(.93);stroke:#263320;stroke-width:3}
+.mapa-uf[aria-pressed="true"] path{stroke:#263320;stroke-width:3.6;filter:drop-shadow(0 4px 8px rgba(38,51,32,.22))}
+.mapa-uf[aria-pressed="true"][data-nivel="1"] path{fill:#2F6427}
+.mapa-uf[aria-pressed="true"][data-nivel="2"] path{fill:#8C6700}
+.mapa-uf[aria-pressed="true"][data-nivel="3"] path{fill:#9E4212}
+.mapa-uf[aria-pressed="true"][data-nivel="4"] path{fill:#9E2A1C}
+.mapa-uf[aria-pressed="true"] text{fill:#fff}
+
+.mapa-legenda{list-style:none;margin:.85rem 0 0;padding:.75rem 0 0;border-top:1px solid #EFEADF;display:flex;flex-wrap:wrap;justify-content:center;gap:.65rem 1.15rem;font-size:.82rem;color:var(--mudo);font-weight:500}
+.mapa-legenda li{display:inline-flex;align-items:center;gap:.4rem}
+.leg-cor{width:13px;height:13px;border-radius:4px;display:inline-block;border:1px solid rgba(38,51,32,.18)}
+.leg-n1{background:#95BC81}
+.leg-n2{background:#E8C666}
+.leg-n3{background:#E4925B}
+.leg-n4{background:#DD6F63}
+
+[data-tema="escuro"] .mapa-info{background:rgba(255,255,255,.06);border-color:var(--borda)}
+[data-tema="escuro"] .mapa-uf path{stroke:#182017}
+[data-tema="escuro"] .mapa-uf:hover path,[data-tema="escuro"] .mapa-uf:focus-visible path,[data-tema="escuro"] .mapa-uf[aria-pressed="true"] path{stroke:#F3EFE6}
+[data-tema="escuro"] .mapa-legenda{border-top-color:var(--borda)}
+
+@media(min-width:768px){
+  .mapa-card{padding:1.45rem 1.65rem}
+  .mapa-topo{flex-direction:row;align-items:center;justify-content:space-between}
+  .mapa-info{align-self:center}
+}
+
 /* Painel principal */
 .painel{padding:1.1rem;box-shadow:var(--sombra)}
 .painel-topo{display:flex;flex-direction:column;align-items:flex-start;gap:.6rem;padding-bottom:.9rem;border-bottom:1px solid #EFEADF}

@@ -12,10 +12,12 @@ let municipioAtual = 'Porto Velho';
 let modoEstadoInteiro = false;
 let municipiosDoEstado = [];
 let tentarNovamenteFn = null;
+let atualizarDropdownEstadoFn = null;
 let ultimoPainel = null;
 let botaoAudioAtivo = null;
 let timerAvisoBusca = null;
 const cacheEstados = {};
+const niveisMapa = {};
 const ABAS_VALIDAS = ['painel', 'sintomas', 'prevencao', 'malaria', 'perguntas'];
 const CHAVE_LOCAL = 'radar_local_v1';
 const CHAVE_FONTE = 'radar_fonte_v1';
@@ -220,6 +222,7 @@ async function carregar() {
     : (inicial === 'RO' ? 'Porto Velho' : null);
 
   await carregarEstado(inicial, muniPreferido);
+  carregarMapaEstados();
 }
 
 function montarDropdownEstado(selEstado, estados) {
@@ -316,6 +319,7 @@ function montarDropdownEstado(selEstado, estados) {
   });
 
   atualizarRotulo();
+  atualizarDropdownEstadoFn = atualizarRotulo;
   wrap.append(btn, menu);
   selEstado.insertAdjacentElement('afterend', wrap);
 }
@@ -361,6 +365,9 @@ async function carregarEstado(uf, municipioPreferido) {
 
   estadoAtual = uf;
   const dadosEstado = cacheEstados[uf];
+  if (typeof atualizarDropdownEstadoFn === 'function') atualizarDropdownEstadoFn();
+  aplicarEstadoNoMapa(uf, dadosEstado);
+  atualizarDestaqueMapa(uf);
   $('atualizado').textContent = 'Dados atualizados em ' + dadosEstado.atualizado + '.';
   $('fonte-aviso').textContent = dadosEstado.fonte !== 'infodengue'
     ? 'Atenção: os números desta versão são dados de exemplo, apenas para demonstração.'
@@ -628,6 +635,110 @@ function mostrarEstadoInteiro(uf) {
       ' no painel (' + nomes.join(', ') + '), não representa o total oficial do estado inteiro.',
   });
   anunciar('Exibindo visão Estado inteiro de ' + nomeEstado + ', somando ' + plural + ' no painel.');
+}
+
+// ==================== MAPA INTERATIVO DA AMAZÔNIA LEGAL ====================
+function maiorNivelEstado(dadosEstado) {
+  const munis = Object.values((dadosEstado && dadosEstado.municipios) || {});
+  let maior = 1;
+  munis.forEach((m) => {
+    const ult = m.nivel && m.nivel.length ? m.nivel[m.nivel.length - 1] : 1;
+    if (ult > maior) maior = ult;
+  });
+  return maior;
+}
+
+function nomeDoEstado(uf) {
+  if (indiceEstados && indiceEstados.estados) {
+    const info = indiceEstados.estados.find((e) => e.sigla === uf);
+    if (info) return info.nome;
+  }
+  return uf;
+}
+
+function aplicarEstadoNoMapa(uf, dadosEstado) {
+  const nivel = maiorNivelEstado(dadosEstado);
+  niveisMapa[uf] = nivel;
+  const g = document.querySelector('.mapa-uf[data-uf="' + uf + '"]');
+  if (g) {
+    g.dataset.nivel = String(nivel);
+    g.setAttribute('aria-label', nomeDoEstado(uf) + ' (' + uf + ') — Maior alerta: ' + NOMES[nivel]);
+  }
+  if (uf === estadoAtual) atualizarInfoMapa(uf);
+}
+
+function atualizarInfoMapa(uf) {
+  const nomeEl = $('mapa-uf-nome');
+  const nivelEl = $('mapa-uf-nivel');
+  if (!nomeEl || !nivelEl) return;
+  nomeEl.textContent = nomeDoEstado(uf) + ' (' + uf + ')';
+  const nivel = niveisMapa[uf];
+  if (nivel) {
+    nivelEl.textContent = 'Maior alerta: ' + NOMES[nivel];
+    nivelEl.dataset.nivel = String(nivel);
+  } else {
+    nivelEl.textContent = 'Carregando…';
+    nivelEl.removeAttribute('data-nivel');
+  }
+}
+
+function atualizarDestaqueMapa(uf) {
+  const svg = $('mapa-amazonia');
+  let ativoEl = null;
+  document.querySelectorAll('.mapa-uf').forEach((g) => {
+    const ehAtivo = g.dataset.uf === uf;
+    g.setAttribute('aria-pressed', ehAtivo ? 'true' : 'false');
+    if (ehAtivo) ativoEl = g;
+  });
+  if (svg && ativoEl) svg.appendChild(ativoEl);
+  atualizarInfoMapa(uf);
+}
+
+async function carregarMapaEstados() {
+  if (!indiceEstados || !indiceEstados.estados) return;
+  await Promise.allSettled(
+    indiceEstados.estados.map(async (est) => {
+      const uf = est.sigla;
+      if (cacheEstados[uf]) {
+        aplicarEstadoNoMapa(uf, cacheEstados[uf]);
+        return;
+      }
+      try {
+        const resp = await fetch('data/estados/' + uf + '.json');
+        if (!resp.ok) return;
+        const dados = await resp.json();
+        cacheEstados[uf] = dados;
+        aplicarEstadoNoMapa(uf, dados);
+      } catch (e) {}
+    })
+  );
+  atualizarDestaqueMapa(estadoAtual);
+}
+
+function configurarMapa() {
+  const selEstado = $('estado');
+  document.querySelectorAll('.mapa-uf').forEach((g) => {
+    const uf = g.dataset.uf;
+    const selecionar = () => {
+      if (!uf) return;
+      selEstado.value = uf;
+      if (typeof atualizarDropdownEstadoFn === 'function') atualizarDropdownEstadoFn();
+      carregarEstado(uf);
+      const sec = $('painel-secao');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    g.addEventListener('click', selecionar);
+    g.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        selecionar();
+      }
+    });
+    g.addEventListener('mouseenter', () => atualizarInfoMapa(uf));
+    g.addEventListener('focus', () => atualizarInfoMapa(uf));
+    g.addEventListener('mouseleave', () => atualizarInfoMapa(estadoAtual));
+    g.addEventListener('blur', () => atualizarInfoMapa(estadoAtual));
+  });
 }
 
 // ==================== ABAS REAIS (SPA ACESSÍVEL) ====================
@@ -1271,6 +1382,7 @@ configurarTema();
 configurarTamanhoFonte();
 configurarAbas();
 configurarEventos();
+configurarMapa();
 configurarAcoesPainel();
 configurarTriagem();
 configurarChecklist();
