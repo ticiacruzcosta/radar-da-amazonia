@@ -1,5 +1,7 @@
 // Radar da Amazônia – lógica principal (estado + busca de município + visão Estado inteiro)
 const CORES = { 1: '#2F6427', 2: '#7A5900', 3: '#9E4212', 4: '#9E2A1C' };
+const CORES_ESCURO = { 1: '#74C46B', 2: '#E5B94C', 3: '#F09356', 4: '#F27A6E' };
+const corDoNivel = (n) => (document.documentElement.dataset.tema === 'escuro' ? CORES_ESCURO : CORES)[n] || CORES[1];
 const NOMES = { 1: 'Alerta verde', 2: 'Alerta amarelo', 3: 'Alerta laranja', 4: 'Alerta vermelho' };
 const OPCAO_ESTADO_INTEIRO = 'Estado inteiro';
 
@@ -17,6 +19,7 @@ const cacheEstados = {};
 const ABAS_VALIDAS = ['painel', 'sintomas', 'prevencao', 'malaria', 'perguntas'];
 const CHAVE_LOCAL = 'radar_local_v1';
 const CHAVE_FONTE = 'radar_fonte_v1';
+const CHAVE_TEMA = 'radar_tema_v1';
 
 function salvarLocal(uf, municipio, estadoInteiro) {
   try {
@@ -429,7 +432,7 @@ function frase(v) {
 }
 
 function renderizarPainel({ rotuloMini, titulo, subtitulo, nivel, rotuloNivel, semanas, casos, avisoEscopo }) {
-  const cor = CORES[nivel] || CORES[1];
+  const cor = corDoNivel(nivel);
   const v = variacao(casos);
   document.documentElement.style.setProperty('--cor-nivel', cor);
 
@@ -1076,7 +1079,53 @@ function configurarTamanhoFonte() {
   aplicar(false);
 }
 
+function configurarTema() {
+  const btn = $('btn-tema');
+  const txt = $('btn-tema-txt');
+  const metaTema = document.querySelector('meta[name="theme-color"]');
+  if (!btn || !txt) return;
+
+  const icLua = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+  const icSol = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+
+  let escuro = document.documentElement.dataset.tema === 'escuro';
+  try {
+    const salvo = localStorage.getItem(CHAVE_TEMA);
+    if (salvo === 'escuro' || salvo === 'claro') escuro = salvo === 'escuro';
+    else if (window.matchMedia) escuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  } catch (e) {}
+
+  const aplicar = (salvar, anunciarMudanca) => {
+    if (escuro) document.documentElement.dataset.tema = 'escuro';
+    else delete document.documentElement.dataset.tema;
+
+    btn.setAttribute('aria-pressed', escuro ? 'true' : 'false');
+    btn.setAttribute('aria-label', escuro ? 'Ativar tema claro' : 'Ativar tema escuro');
+    txt.textContent = escuro ? 'Claro' : 'Escuro';
+    const svg = btn.querySelector('.ic-tema');
+    if (svg) svg.innerHTML = escuro ? icSol : icLua;
+    if (metaTema) metaTema.setAttribute('content', escuro ? '#121911' : '#4B6439');
+
+    if (ultimoPainel) {
+      document.documentElement.style.setProperty('--cor-nivel', corDoNivel(ultimoPainel.nivel));
+    }
+    if (typeof redesenharGraficoTema === 'function') redesenharGraficoTema();
+
+    if (salvar) {
+      try { localStorage.setItem(CHAVE_TEMA, escuro ? 'escuro' : 'claro'); } catch (e) {}
+    }
+    if (anunciarMudanca) anunciar(escuro ? 'Tema escuro ativado.' : 'Tema claro ativado.');
+  };
+
+  btn.addEventListener('click', () => {
+    escuro = !escuro;
+    aplicar(true, true);
+  });
+  aplicar(false, false);
+}
+
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+configurarTema();
 configurarTamanhoFonte();
 configurarAbas();
 configurarEventos();

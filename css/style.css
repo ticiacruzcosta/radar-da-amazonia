@@ -47,6 +47,8 @@ p,li{margin:0;overflow-wrap:break-word}
 .btn-fonte:hover:not(:disabled){background:#fff;border-color:var(--floresta)}
 .btn-fonte[aria-pressed="true"]{background:var(--floresta);border-color:var(--floresta);color:#fff}
 .btn-fonte:disabled{opacity:.45;cursor:default}
+.btn-tema{display:inline-flex;align-items:center;gap:.3rem;padding:0 .55rem;margin-left:.25rem}
+.ic-tema{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .offline{background:var(--offline-bg);border-bottom:1px solid var(--offline-borda);margin:0;padding:.5rem .85rem;text-align:center;font-size:.86rem}
 
 /* Cabeçalho mobile-first */
@@ -404,4 +406,79 @@ a:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible,su
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+/* ===== TEMA ESCURO (FLORESTA NOTURNA — WCAG AA) ===== */
+:root[data-tema="escuro"]{
+  color-scheme:dark;
+  --tinta:#EDF2E7;
+  --floresta:#4D743B;
+  --floresta-hover:#5D8A48;
+  --folha:#253522;
+  --fundo:#121911;
+  --card:#1B251A;
+  --borda:rgba(226,234,214,.14);
+  --mudo:#B7C4AF;
+  --aviso-bg:#192317;
+  --aviso-borda:rgba(226,234,214,.1);
+  --offline-bg:#2E2613;
+  --offline-borda:#6B5827;
+  --erro-bg:#361C19;
+  --erro-borda:#7D3E36;
+  --verde-caixa-bg:#1D2B1B;
+  --verde-caixa-borda:#334C2F;
+  --rosa-caixa-bg:#301E1C;
+  --rosa-caixa-borda:#6B3A34;
+  --rodape-bg:#0C120B;
+  --rodape-tinta:#C8D4C0;
+  --sombra:0 4px 18px rgba(0,0,0,.42);
+  --sombra-sm:0 2px 10px rgba(0,0,0,.32);
+  --n1:#74C46B;
+  --n2:#E5B94C;
+  --n3:#F09356;
+  --n4:#F27A6E;
+}
+
+[data-tema="escuro"] body{background:radial-gradient(ellipse 90% 420px at 50% 0%,#1C281A 0%,var(--fundo) 70%)}
+[data-tema="escuro"] .logo{color:#DCE8D1}
+[data-tema="escuro"] .btn-fonte{background:rgba(255,255,255,.08);border-color:rgba(226,234,214,.22);color:var(--tinta)}
+[data-tema="escuro"] .btn-fonte:hover:not(:disabled){background:rgba(255,255,255,.16);border-color:var(--n1)}
+[data-tema="escuro"] .btn-fonte[aria-pressed="true"]{background:var(--floresta);border-color:var(--floresta);color:#fff}
+[data-tema="escuro"] .aba-btn[aria-selected="true"]{background:var(--folha);border-color:#44613E;color:#EDF2E7}
+[data-tema="escuro"] .seletor-local,[data-tema="escuro"] .btn-mini,[data-tema="escuro"] .btn-acao,[data-tema="escuro"] .btn-claro,[data-tema="escuro"] .btn-triagem,[data-tema="escuro"] .btn-quiz{border-color:rgba(226,234,214,.22)}
+[data-tema="escuro"] .estado-wrap,[data-tema="escuro"] #estado{border-color:rgba(226,234,214,.16)}
+[data-tema="escuro"] .estado-op:hover,[data-tema="escuro"] .estado-op:focus-visible{background:#243322}
+[data-tema="escuro"] .estado-op[aria-selected="true"]{background:var(--folha);color:#EDF2E7}
+[data-tema="escuro"] .painel-topo{border-bottom-color:rgba(226,234,214,.12)}
+[data-tema="escuro"] .btn-whats{background:#1A3321;border-color:#356B45;color:#A1E8B5}
+[data-tema="escuro"] .btn-whats:hover{background:#23452C;border-color:#56A36C;color:#D6F7DF}
+[data-tema="escuro"] .anel{background:conic-gradient(var(--cor-nivel) calc(var(--pct)*1%),#2A3728 0)}
+[data-tema="escuro"] .anel-miolo{box-shadow:0 0 0 6px #141D13}
+[data-tema="escuro"] .verde h3::before{background:#263E23;color:var(--n1)}
+[data-tema="escuro"] .rosa h3::before{background:#472522;color:var(--n4)}
+[data-tema="escuro"] .caixa li,[data-tema="escuro"] .triagem-resultado li{background:rgba(255,255,255,.06)}
+[data-tema="escuro"] .emergencia-links{border-top-color:rgba(242,122,110,.22)}
+[data-tema="escuro"] .emergencia-links a{background:rgba(242,122,110,.14);border-color:rgba(242,122,110,.35);color:#FFB3AB}
+[data-tema="escuro"] .emergencia-links a:hover{background:rgba(242,122,110,.24);border-color:#FFB3AB}
+[data-tema="escuro"] .triagem-item,[data-tema="escuro"] .checklist-itens label,[data-tema="escuro"] .quiz-feedback,[data-tema="escuro"] .btn-quiz{background:#212D20}
+[data-tema="escuro"] .triagem-resultado[data-urgencia="3"]{background:#302318;border-color:#6B482D}
+[data-tema="escuro"] .triagem-resultado[data-urgencia="2"]{background:#2D2715;border-color:#6B5827}
+[data-tema="escuro"] .progresso-barra{background:#2B3829}
+[data-tema="escuro"] .mito{background:#A32D20;color:#fff}
+[data-tema="escuro"] .verdade{background:#3A5E2D;color:#fff}
+[data-tema="escuro"] .alerta-laranja{background:#9E4212;color:#fff}
+[data-tema="escuro"] .btn-emergencia{background:#B02F21;border-color:#B02F21;color:#fff}
+[data-tema="escuro"] .btn-emergencia:hover{background:#C73828;border-color:#C73828}
+[data-tema="escuro"] .mascote img{mix-blend-mode:normal;background:#E6EAD9;border:2px solid rgba(116,196,107,.22);border-radius:50%;padding:12px;filter:brightness(.9);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+[data-tema="escuro"] .cta{background-color:#263C1E;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180' fill='none' stroke='%23ffffff' stroke-opacity='0.12' stroke-width='2'%3E%3Cpath d='M180 10C130 20 95 65 95 115c35-5 70-35 85-105Z'/%3E%3Cpath d='M175 15L105 105'/%3E%3Cpath d='M180 75C145 85 125 115 125 150c25-5 45-25 55-75Z'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180' fill='none' stroke='%23ffffff' stroke-opacity='0.12' stroke-width='2'%3E%3Cpath d='M0 170C50 160 85 115 85 65c-35 5-70 35-85 105Z'/%3E%3Cpath d='M5 165L75 75'/%3E%3Cpath d='M0 105C35 95 55 65 55 30c-25 5-45 25-55 75Z'/%3E%3C/svg%3E"),linear-gradient(135deg,#24381D 0%,#35522A 100%)}
+[data-tema="escuro"] .cta .btn{background:#EDF2E7;color:#121911;border-color:#EDF2E7}
+[data-tema="escuro"] .cta .btn:hover{background:#DCE8D1;border-color:#DCE8D1;color:#121911}
+@supports(background:color-mix(in srgb,#000 10%,#fff)){
+  [data-tema="escuro"] .pilula{background:color-mix(in srgb,var(--cor-nivel) 18%,#1B251A);color:var(--cor-nivel)}
+}
+@media(min-width:768px){
+  [data-tema="escuro"] .verde{background:var(--verde-caixa-bg);padding-left:1.35rem}
+}
+@media(min-width:1040px){
+  [data-tema="escuro"] .nav{background:rgba(27,37,26,.92)}
 }

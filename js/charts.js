@@ -1,5 +1,6 @@
-// Gráfico: barras com valores diretos + linha de tendência + tooltip em linguagem simples
+// Gráfico: barras com valores diretos + linha de tendência + tooltip em linguagem simples (suporta tema escuro)
 let grafico = null;
+let ultimosDadosGrafico = null;
 
 function formatarSemanaCurta(se, ehUltima) {
   const m = String(se).match(/(\d+)\/(\d+)/);
@@ -19,6 +20,7 @@ const pluginValoresBarras = {
   afterDatasetsDraw(chart) {
     const meta = chart.getDatasetMeta(0);
     if (!meta || !meta.data) return;
+    const escuro = document.documentElement.dataset.tema === 'escuro';
     const { ctx } = chart;
     const total = meta.data.length;
     ctx.save();
@@ -29,7 +31,9 @@ const pluginValoresBarras = {
       if (val === null || val === undefined) return;
       const ehUltima = i === total - 1;
       ctx.font = (ehUltima ? '700 12px ' : '600 11px ') + 'system-ui, -apple-system, "Segoe UI", sans-serif';
-      ctx.fillStyle = ehUltima ? '#263320' : '#53604A';
+      ctx.fillStyle = escuro
+        ? (ehUltima ? '#EDF2E7' : '#B7C4AF')
+        : (ehUltima ? '#263320' : '#53604A');
       ctx.fillText(String(val), barra.x, barra.y - 8);
     });
     ctx.restore();
@@ -37,11 +41,19 @@ const pluginValoresBarras = {
 };
 
 function desenharGrafico(semanas, casos, cor) {
+  ultimosDadosGrafico = { semanas, casos, cor };
   if (grafico) grafico.destroy();
-  const barraBase = '#C8D6AE';
-  const barraAtual = '#4B6439';
+  const escuro = document.documentElement.dataset.tema === 'escuro';
+  const barraBase = escuro ? '#3F5436' : '#C8D6AE';
+  const barraAtual = escuro ? '#78A65E' : '#4B6439';
+  const linhaCor = escuro ? '#9ED182' : '#3A502C';
+  const bordaAtual = escuro ? '#DCE8D1' : '#263320';
+  const pontoBorda = escuro ? '#1B251A' : '#FCFBF7';
+  const tickCor = escuro ? '#B7C4AF' : '#53604A';
+  const gridCor = escuro ? 'rgba(226, 234, 214, 0.12)' : 'rgba(38, 51, 32, 0.08)';
+
   const fundo = casos.map((_, i) => (i === casos.length - 1 ? barraAtual : barraBase));
-  const bordas = casos.map((_, i) => (i === casos.length - 1 ? '#263320' : 'transparent'));
+  const bordas = casos.map((_, i) => (i === casos.length - 1 ? bordaAtual : 'transparent'));
   const rotulos = semanas.map((s, i) => formatarSemanaCurta(s, i === semanas.length - 1));
 
   grafico = new Chart(document.getElementById('grafico'), {
@@ -64,13 +76,13 @@ function desenharGrafico(semanas, casos, cor) {
           type: 'line',
           label: 'Tendência',
           data: casos,
-          borderColor: '#3A502C',
+          borderColor: linhaCor,
           borderWidth: 2,
           tension: 0.4,
           pointRadius: 4,
           pointHoverRadius: 6,
-          pointBackgroundColor: '#3A502C',
-          pointBorderColor: '#FCFBF7',
+          pointBackgroundColor: linhaCor,
+          pointBorderColor: pontoBorda,
           pointBorderWidth: 2,
         }
       ]
@@ -83,7 +95,9 @@ function desenharGrafico(semanas, casos, cor) {
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: '#263320',
+          backgroundColor: escuro ? '#0E150D' : '#263320',
+          borderColor: escuro ? 'rgba(226, 234, 214, 0.22)' : 'transparent',
+          borderWidth: escuro ? 1 : 0,
           titleColor: '#FCFBF7',
           bodyColor: '#E2EAD6',
           padding: 10,
@@ -114,16 +128,22 @@ function desenharGrafico(semanas, casos, cor) {
         x: {
           grid: { display: false },
           border: { display: false },
-          ticks: { color: '#53604A', font: { size: 11, weight: '500' }, maxRotation: 0, autoSkip: true, autoSkipPadding: 6 }
+          ticks: { color: tickCor, font: { size: 11, weight: '500' }, maxRotation: 0, autoSkip: true, autoSkipPadding: 6 }
         },
         y: {
           beginAtZero: true,
           grace: '15%',
           border: { display: false },
-          grid: { color: 'rgba(38, 51, 32, 0.08)' },
-          ticks: { color: '#53604A', font: { size: 11 }, maxTicksLimit: 5, precision: 0 }
+          grid: { color: gridCor },
+          ticks: { color: tickCor, font: { size: 11 }, maxTicksLimit: 5, precision: 0 }
         }
       }
     }
   });
+}
+
+function redesenharGraficoTema() {
+  if (ultimosDadosGrafico) {
+    desenharGrafico(ultimosDadosGrafico.semanas, ultimosDadosGrafico.casos, ultimosDadosGrafico.cor);
+  }
 }
