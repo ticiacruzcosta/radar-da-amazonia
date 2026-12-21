@@ -375,7 +375,8 @@ footer{background:var(--rodape-bg);border-top:4px solid var(--floresta);color:va
 footer a{color:#fff;padding:.12rem 0;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.45);transition:text-decoration-color .15s ease,opacity .15s ease}
 footer a:hover{text-decoration-color:#fff}
 
-a:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible,main:focus{outline:3px solid var(--floresta);outline-offset:2px}
+a:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--floresta);outline-offset:2px}
+main:focus{outline:none}
 .seletor-local select:focus-visible,.seletor-local input:focus-visible{outline:2px solid var(--floresta);outline-offset:-2px}
 .cta :focus-visible,footer :focus-visible{outline-color:#fff}
 
