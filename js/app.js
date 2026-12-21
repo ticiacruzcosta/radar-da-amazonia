@@ -939,36 +939,60 @@ function atualizarTermometroMapa() {
         contagem[3] + ' em laranja e ' +
         contagem[4] + ' em vermelho.'
       );
-      termo.innerHTML = [1, 2, 3, 4]
+      termo.textContent = '';
+      const fragTermo = document.createDocumentFragment();
+      [1, 2, 3, 4]
         .filter((n) => contagem[n] > 0)
-        .map((n) => {
+        .forEach((n) => {
           const pct = ((contagem[n] / totalMunis) * 100).toFixed(2);
-          return '<span class="termo-seg termo-n' + n + '" style="width:' + pct + '%" title="' + NOMES[n] + ': ' + contagem[n] + ' municípios"></span>';
-        })
-        .join('');
+          const seg = document.createElement('span');
+          seg.className = 'termo-seg termo-n' + n;
+          seg.style.width = pct + '%';
+          seg.title = NOMES[n] + ': ' + contagem[n] + ' municípios';
+          fragTermo.appendChild(seg);
+        });
+      termo.appendChild(fragTermo);
     } else {
       termo.hidden = true;
     }
   }
 
   if (legenda) {
+    const preencherLegenda = (itens) => {
+      legenda.textContent = '';
+      const frag = document.createDocumentFragment();
+      itens.forEach(({ classe, texto }) => {
+        const li = document.createElement('li');
+        const corSpan = document.createElement('span');
+        corSpan.className = 'leg-cor ' + classe;
+        corSpan.setAttribute('aria-hidden', 'true');
+        li.appendChild(corSpan);
+        li.appendChild(document.createTextNode(texto));
+        frag.appendChild(li);
+      });
+      legenda.appendChild(frag);
+    };
+
     if (camadaMapa === 'tendencia') {
-      legenda.innerHTML =
-        '<li><span class="leg-cor leg-t-subindo" aria-hidden="true"></span>Subindo (+15%)</li>' +
-        '<li><span class="leg-cor leg-t-estavel" aria-hidden="true"></span>Estável</li>' +
-        '<li><span class="leg-cor leg-t-caindo" aria-hidden="true"></span>Caindo (-15%)</li>';
+      preencherLegenda([
+        { classe: 'leg-t-subindo', texto: 'Subindo (+15%)' },
+        { classe: 'leg-t-estavel', texto: 'Estável' },
+        { classe: 'leg-t-caindo', texto: 'Caindo (-15%)' },
+      ]);
     } else if (camadaMapa === 'clima') {
-      legenda.innerHTML =
-        '<li><span class="leg-cor leg-c1" aria-hidden="true"></span>Abaixo de 26,5 °C</li>' +
-        '<li><span class="leg-cor leg-c2" aria-hidden="true"></span>26,5 a 28,4 °C</li>' +
-        '<li><span class="leg-cor leg-c3" aria-hidden="true"></span>28,5 °C ou mais (alta receptividade)</li>';
+      preencherLegenda([
+        { classe: 'leg-c1', texto: 'Abaixo de 26,5 °C' },
+        { classe: 'leg-c2', texto: '26,5 a 28,4 °C' },
+        { classe: 'leg-c3', texto: '28,5 °C ou mais (alta receptividade)' },
+      ]);
     } else {
       const sufixo = (n) => (totalMunis > 0 ? ' · ' + contagem[n] : '');
-      legenda.innerHTML =
-        '<li><span class="leg-cor leg-n1" aria-hidden="true"></span>Verde (baixo' + sufixo(1) + ')</li>' +
-        '<li><span class="leg-cor leg-n2" aria-hidden="true"></span>Amarelo (atenção' + sufixo(2) + ')</li>' +
-        '<li><span class="leg-cor leg-n3" aria-hidden="true"></span>Laranja (alta' + sufixo(3) + ')</li>' +
-        '<li><span class="leg-cor leg-n4" aria-hidden="true"></span>Vermelho (crítico' + sufixo(4) + ')</li>';
+      preencherLegenda([
+        { classe: 'leg-n1', texto: 'Verde (baixo' + sufixo(1) + ')' },
+        { classe: 'leg-n2', texto: 'Amarelo (atenção' + sufixo(2) + ')' },
+        { classe: 'leg-n3', texto: 'Laranja (alta' + sufixo(3) + ')' },
+        { classe: 'leg-n4', texto: 'Vermelho (crítico' + sufixo(4) + ')' },
+      ]);
     }
   }
 }
