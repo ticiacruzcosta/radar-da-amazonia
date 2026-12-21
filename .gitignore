@@ -1,15 +1,26 @@
 # ==============================================================================
-# Segredos e variáveis de ambiente (NUNCA versionar)
+# Segredos, credenciais e variáveis de ambiente (NUNCA versionar)
 # ==============================================================================
 .env
 .env.*
 !.env.example
+!.env.sample
+!.env.template
 *.pem
 *.key
 *.p12
 *.pfx
+*.jks
+*.keystore
+id_rsa
+id_ed25519
+.secrets
 secrets.*
 credentials.json
+*service-account*.json
+*.sqlite
+*.sqlite3
+*.db
 
 # ==============================================================================
 # Python
@@ -35,6 +46,8 @@ var/
 wheels/
 pip-wheel-metadata/
 share/python-wheels/
+pip-log.txt
+pip-delete-this-directory.txt
 
 # Ambientes virtuais Python
 .venv/
@@ -53,6 +66,7 @@ htmlcov/
 .nox/
 .mypy_cache/
 .ruff_cache/
+.hypothesis/
 .ipynb_checkpoints/
 
 # ==============================================================================
@@ -65,10 +79,12 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 .npm
+.pnpm-store/
 .eslintcache
 .stylelintcache
 .parcel-cache/
 .cache/
+.turbo/
 .next/
 .nuxt/
 .svelte-kit/
@@ -77,6 +93,7 @@ lerna-debug.log*
 out/
 coverage/
 *.tsbuildinfo
+*.tgz
 
 # ==============================================================================
 # Sistema operacional, IDEs e temporários
