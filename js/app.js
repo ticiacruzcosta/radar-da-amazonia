@@ -586,6 +586,8 @@ function renderizarPainel({ rotuloMini, titulo, subtitulo, nivel, rotuloNivel, s
   const elLinha = $('stat-resumo-linha');
   const elVar = $('stat-var');
   const elNota = $('grafico-nota');
+  const elLegenda = $('grafico-legenda');
+  if (elLegenda) elLegenda.hidden = modoGrafico !== 'casos';
 
   if (modoGrafico === 'clima') {
     const medT = mediaValida(tempRec);
@@ -630,9 +632,10 @@ function renderizarPainel({ rotuloMini, titulo, subtitulo, nivel, rotuloNivel, s
       else if (v > 0) elVar.textContent = '↑ +' + v + '% (3 sem.)';
       else if (v < 0) elVar.textContent = '↓ ' + Math.abs(v) + '% (3 sem.)';
       else elVar.textContent = 'Estável (3 sem.)';
+      elVar.title = 'Comparação das últimas 3 semanas com as 3 semanas anteriores';
     }
     if (elNota) {
-      elNota.textContent = 'Cada barra usa a cor do alerta oficial daquela semana; a linha tracejada marca a média do período.';
+      elNota.textContent = 'A barra com contorno escuro marca a semana mais recente; passe o mouse ou toque para ver detalhes.';
       elNota.hidden = false;
     }
   }

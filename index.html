@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#4B6439">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css?v=47">
+<link rel="stylesheet" href="css/style.css?v=48">
 <script>try{var t=localStorage.getItem('radar_tema_v1');if(t==='escuro'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.tema='escuro';}catch(e){}</script>
 </head>
 <body>
@@ -184,6 +184,13 @@
             <div class="grafico">
               <canvas id="grafico" role="img" aria-label="Gráfico de casos de dengue por semana" aria-describedby="grafico-desc"></canvas>
               <p id="grafico-desc" class="sr"></p>
+            </div>
+            <div id="grafico-legenda" class="grafico-legenda" aria-label="Legenda das cores de alerta">
+              <span class="leg-item"><i class="leg-cor leg-n1" aria-hidden="true"></i>Verde</span>
+              <span class="leg-item"><i class="leg-cor leg-n2" aria-hidden="true"></i>Amarelo</span>
+              <span class="leg-item"><i class="leg-cor leg-n3" aria-hidden="true"></i>Laranja</span>
+              <span class="leg-item"><i class="leg-cor leg-n4" aria-hidden="true"></i>Vermelho</span>
+              <span class="leg-item"><i class="leg-traco" aria-hidden="true"></i>Média</span>
             </div>
             <p id="grafico-nota" class="grafico-nota" hidden></p>
           </div>
@@ -646,7 +653,7 @@
 </footer>
 
 <script src="js/chart.umd.js"></script>
-<script src="js/charts.js?v=47"></script>
-<script src="js/app.js?v=47"></script>
+<script src="js/charts.js?v=48"></script>
+<script src="js/app.js?v=48"></script>
 </body>
 </html>

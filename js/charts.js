@@ -35,12 +35,12 @@ function formatarDataCompleta(se, ehUltima) {
 
 const pluginValoresBarras = {
   id: 'valoresBarras',
-  afterDatasetsDraw(chart) {
-    if (chart.config._modo !== 'casos') return;
+  afterDatasetsDraw(chart, _args, opts) {
+    if (!opts || !opts.ativo) return;
     const meta = chart.getDatasetMeta(0);
     if (!meta || !meta.data || meta.data.length > 10) return;
     const escuro = document.documentElement.dataset.tema === 'escuro';
-    const corAtual = chart.config._corAtual || (escuro ? '#74C46B' : '#2F6427');
+    const corAtual = opts.corAtual || (escuro ? '#E2EAD6' : '#1F2B1A');
     const { ctx } = chart;
     const total = meta.data.length;
     ctx.save();
@@ -51,7 +51,7 @@ const pluginValoresBarras = {
       if (val === null || val === undefined) return;
       const ehUltima = i === total - 1;
       ctx.font = (ehUltima ? '800 12px ' : '600 11px ') + 'system-ui, -apple-system, "Segoe UI", sans-serif';
-      ctx.fillStyle = ehUltima ? corAtual : (escuro ? '#B3C1AB' : '#5C6953');
+      ctx.fillStyle = ehUltima ? corAtual : (escuro ? '#B3C1AB' : '#4E5B46');
       ctx.fillText(String(val), barra.x, barra.y - 6);
     });
     ctx.restore();
@@ -60,9 +60,8 @@ const pluginValoresBarras = {
 
 const pluginLinhaReferencia = {
   id: 'linhaReferencia',
-  beforeDatasetsDraw(chart) {
-    const ref = chart.config._refLinha;
-    if (!ref || !chart.scales.y) return;
+  beforeDatasetsDraw(chart, _args, ref) {
+    if (!ref || !ref.ativo || !chart.scales.y) return;
     const { ctx, chartArea, scales: { y } } = chart;
     const yPos = y.getPixelForValue(ref.valor);
     if (ref.faixas && yPos >= chartArea.top && yPos <= chartArea.bottom) {
@@ -74,26 +73,40 @@ const pluginLinhaReferencia = {
       ctx.restore();
     }
   },
-  afterDatasetsDraw(chart) {
-    const ref = chart.config._refLinha;
-    if (!ref || !chart.scales.y) return;
+  afterDatasetsDraw(chart, _args, ref) {
+    if (!ref || !ref.ativo || !chart.scales.y) return;
     const { ctx, chartArea, scales: { y } } = chart;
     const yPos = y.getPixelForValue(ref.valor);
     if (yPos < chartArea.top - 4 || yPos > chartArea.bottom + 4) return;
+    const escuro = document.documentElement.dataset.tema === 'escuro';
     ctx.save();
     ctx.beginPath();
-    ctx.setLineDash([5, 4]);
-    ctx.lineWidth = 1.5;
+    ctx.setLineDash([6, 4]);
+    ctx.lineWidth = 1.6;
     ctx.strokeStyle = ref.cor;
     ctx.moveTo(chartArea.left, yPos);
     ctx.lineTo(chartArea.right, yPos);
     ctx.stroke();
     ctx.setLineDash([]);
+
+    // Etiqueta legível para a linha de referência
     ctx.font = '700 10.5px system-ui, -apple-system, "Segoe UI", sans-serif';
-    ctx.fillStyle = ref.cor;
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'bottom';
-    ctx.fillText(ref.rotulo, chartArea.right - 2, yPos - 4);
+    const texto = ref.rotulo || '';
+    const larguraTexto = ctx.measureText(texto).width;
+    const padX = 6;
+    const boxW = larguraTexto + padX * 2;
+    const boxH = 18;
+    const boxX = chartArea.right - boxW - 2;
+    const boxY = Math.max(chartArea.top + 2, yPos - boxH - 4);
+    ctx.fillStyle = escuro ? 'rgba(24, 34, 23, 0.92)' : 'rgba(255, 255, 255, 0.92)';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(boxX, boxY, boxW, boxH, 5);
+    else ctx.rect(boxX, boxY, boxW, boxH);
+    ctx.fill();
+    ctx.fillStyle = ref.corTexto || ref.cor;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(texto, boxX + padX, boxY + boxH / 2 + 0.5);
     ctx.restore();
   }
 };
@@ -255,15 +268,6 @@ function desenharGrafico(opcoes) {
     config = {
       type: 'line',
       plugins: [pluginLinhaReferencia],
-      _modo: 'rt',
-      _refLinha: {
-        valor: 1.0,
-        rotulo: 'Limiar 1,0',
-        cor: corAlto,
-        faixas: true,
-        corAcima: escuro ? 'rgba(242, 122, 110, 0.09)' : 'rgba(196, 69, 54, 0.07)',
-        corAbaixo: escuro ? 'rgba(116, 196, 107, 0.07)' : 'rgba(47, 100, 39, 0.06)',
-      },
       data: {
         labels: rotulos,
         datasets: [
@@ -289,6 +293,15 @@ function desenharGrafico(opcoes) {
         layout: { padding: { top: 10 } },
         plugins: {
           legend: { display: false },
+          linhaReferencia: {
+            ativo: true,
+            valor: 1.0,
+            rotulo: 'Limiar 1,0',
+            cor: corAlto,
+            faixas: true,
+            corAcima: escuro ? 'rgba(242, 122, 110, 0.09)' : 'rgba(196, 69, 54, 0.07)',
+            corAbaixo: escuro ? 'rgba(116, 196, 107, 0.07)' : 'rgba(47, 100, 39, 0.06)',
+          },
           tooltip: {
             ...tooltipBase,
             callbacks: {
@@ -336,21 +349,14 @@ function desenharGrafico(opcoes) {
     const fundo = casos.map((_, i) => {
       const nv = niveis[i] || 1;
       const base = paletaBarras[nv] || cor;
-      return i === casos.length - 1 ? cor : base + 'D9';
+      return i === casos.length - 1 ? base : base + 'BF';
     });
+    const bordas = casos.map((_, i) => (i === casos.length - 1 ? (escuro ? '#E2EAD6' : '#263320') : 'transparent'));
+    const espessuraBorda = casos.map((_, i) => (i === casos.length - 1 ? 2 : 0));
 
     config = {
       type: 'bar',
       plugins: [pluginValoresBarras, pluginLinhaReferencia],
-      _modo: 'casos',
-      _corAtual: cor,
-      _refLinha: media > 0
-        ? {
-            valor: media,
-            rotulo: 'Média ' + media.toFixed(1).replace('.', ','),
-            cor: escuro ? 'rgba(226, 234, 214, 0.6)' : 'rgba(38, 51, 32, 0.5)',
-          }
-        : null,
       data: {
         labels: rotulos,
         datasets: [
@@ -358,7 +364,9 @@ function desenharGrafico(opcoes) {
             label: 'Casos',
             data: casos,
             backgroundColor: fundo,
-            hoverBackgroundColor: casos.map((_, i) => (i === casos.length - 1 ? cor : (paletaBarras[niveis[i] || 1] || cor))),
+            hoverBackgroundColor: casos.map((_, i) => paletaBarras[niveis[i] || 1] || cor),
+            borderColor: bordas,
+            borderWidth: espessuraBorda,
             borderRadius: { topLeft: 7, topRight: 7, bottomLeft: 2, bottomRight: 2 },
             borderSkipped: 'bottom',
             barPercentage: semanas.length > 10 ? 0.72 : 0.58,
@@ -370,9 +378,20 @@ function desenharGrafico(opcoes) {
         responsive: true,
         maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
-        layout: { padding: { top: semanas.length > 10 ? 10 : 22 } },
+        layout: { padding: { top: semanas.length > 10 ? 14 : 26 } },
         plugins: {
           legend: { display: false },
+          valoresBarras: {
+            ativo: true,
+            corAtual: escuro ? '#FCFBF7' : '#1F2B1A',
+          },
+          linhaReferencia: {
+            ativo: media > 0,
+            valor: media,
+            rotulo: 'Média ' + media.toFixed(1).replace('.', ','),
+            cor: escuro ? 'rgba(226, 234, 214, 0.72)' : 'rgba(38, 51, 32, 0.58)',
+            corTexto: escuro ? '#E2EAD6' : '#263320',
+          },
           tooltip: {
             ...tooltipBase,
             callbacks: {
