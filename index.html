@@ -72,16 +72,20 @@
 
         <div class="acoes-rapidas" role="group" aria-label="Ações rápidas do painel">
           <button type="button" id="btn-ouvir" class="btn-acao" aria-pressed="false">
-            <span aria-hidden="true">🔊</span> <span id="btn-ouvir-txt">Ouvir resumo</span>
+            <svg class="ic-btn" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 5L6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+            <span id="btn-ouvir-txt">Ouvir resumo</span>
           </button>
           <button type="button" id="btn-whatsapp" class="btn-acao btn-whats">
-            <span aria-hidden="true">💬</span> Enviar no WhatsApp
+            <svg class="ic-btn" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 20.5l1.5-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>
+            Enviar no WhatsApp
           </button>
           <button type="button" id="btn-baixar-card" class="btn-acao">
-            <span aria-hidden="true">🖼️</span> Baixar imagem do alerta
+            <svg class="ic-btn" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            Baixar imagem do alerta
           </button>
           <a id="btn-ubs-painel" class="btn-acao" href="https://www.google.com/maps/search/UBS+ou+UPA" target="_blank" rel="noopener">
-            <span aria-hidden="true">🏥</span> UBS / UPA próxima
+            <svg class="ic-btn" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+            UBS / UPA próxima
           </a>
         </div>
 
@@ -206,13 +210,13 @@
         <div id="triagem-resultado" class="triagem-resultado" role="region" aria-live="polite" hidden>
           <div class="triagem-res-topo">
             <span id="triagem-selo" class="pilula"></span>
-            <button type="button" id="btn-ouvir-triagem" class="btn-acao" aria-pressed="false"><span aria-hidden="true">🔊</span> Ouvir orientação</button>
+            <button type="button" id="btn-ouvir-triagem" class="btn-acao" aria-pressed="false"><svg class="ic-btn" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 5L6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span id="btn-ouvir-triagem-txt">Ouvir orientação</span></button>
           </div>
           <h2 id="triagem-titulo"></h2>
           <p id="triagem-texto"></p>
           <ul id="triagem-passos"></ul>
           <div class="triagem-res-botoes">
-            <a id="btn-ubs-triagem" class="btn" href="https://www.google.com/maps/search/UBS+ou+UPA" target="_blank" rel="noopener">🏥 Encontrar UBS / UPA perto de mim</a>
+            <a id="btn-ubs-triagem" class="btn" href="https://www.google.com/maps/search/UBS+ou+UPA" target="_blank" rel="noopener"><svg class="ic-btn" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>Encontrar UBS / UPA perto de mim</a>
             <button type="button" id="btn-refazer-triagem" class="btn btn-claro">Refazer perguntas</button>
           </div>
           <p class="pequeno">Lembrete: esta triagem é educativa e não substitui consulta médica ou exame laboratorial.</p>
@@ -346,7 +350,7 @@
         </article>
       </div>
       <div class="botoes acoes-malaria">
-        <a id="btn-ubs-malaria" class="btn" href="https://www.google.com/maps/search/UBS+ou+UPA" target="_blank" rel="noopener">🏥 Encontrar UBS / UPA perto de mim</a>
+        <a id="btn-ubs-malaria" class="btn" href="https://www.google.com/maps/search/UBS+ou+UPA" target="_blank" rel="noopener"><svg class="ic-btn" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>Encontrar UBS / UPA perto de mim</a>
         <button type="button" class="btn btn-claro" data-ir-aba="sintomas">Fazer triagem de sintomas</button>
       </div>
     </section>

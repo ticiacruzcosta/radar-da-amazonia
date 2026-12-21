@@ -152,7 +152,9 @@ h2{font-size:clamp(1.25rem,4.5vw,1.55rem);font-weight:800;letter-spacing:-.02em;
 
 /* Barra de ações rápidas (áudio, WhatsApp, baixar card, UBS) */
 .acoes-rapidas{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.85rem}
-.btn-acao{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:42px;padding:.45rem .9rem;border-radius:99px;border:1px solid #C9C2AF;background:var(--card);color:var(--tinta);text-decoration:none;font-family:inherit;font-size:.84rem;font-weight:600;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .12s ease}
+.btn-acao{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:42px;padding:.45rem .95rem;border-radius:10px;border:1px solid #C9C2AF;background:var(--card);color:var(--tinta);text-decoration:none;font-family:inherit;font-size:.84rem;font-weight:600;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .12s ease}
+.ic-btn{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.btn{gap:.45rem}
 .btn-acao:hover{background:var(--folha);border-color:var(--floresta);color:var(--tinta)}
 .btn-acao:active{transform:translateY(1px)}
 .btn-acao[aria-pressed="true"]{background:var(--floresta);border-color:var(--floresta);color:#fff}

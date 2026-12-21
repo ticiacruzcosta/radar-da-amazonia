@@ -553,9 +553,8 @@ function pararAudio() {
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   if (botaoAudioAtivo) {
     botaoAudioAtivo.setAttribute('aria-pressed', 'false');
-    const txt = botaoAudioAtivo.querySelector('#btn-ouvir-txt');
-    if (txt) txt.textContent = 'Ouvir resumo';
-    else if (botaoAudioAtivo.id === 'btn-ouvir-triagem') botaoAudioAtivo.textContent = '🔊 Ouvir orientação';
+    const txt = botaoAudioAtivo.querySelector('#btn-ouvir-txt') || botaoAudioAtivo.querySelector('#btn-ouvir-triagem-txt');
+    if (txt) txt.textContent = botaoAudioAtivo.id === 'btn-ouvir-triagem' ? 'Ouvir orientação' : 'Ouvir resumo';
     botaoAudioAtivo = null;
   }
 }
@@ -579,9 +578,9 @@ function falarTexto(texto, btn, textoFalando) {
 
   botaoAudioAtivo = btn;
   btn.setAttribute('aria-pressed', 'true');
-  const spanTxt = btn.querySelector('#btn-ouvir-txt');
+  const spanTxt = btn.querySelector('#btn-ouvir-txt') || btn.querySelector('#btn-ouvir-triagem-txt');
   if (spanTxt) spanTxt.textContent = textoFalando;
-  else btn.textContent = '⏹ ' + textoFalando;
+  else btn.textContent = textoFalando;
 
   fala.onend = () => pararAudio();
   fala.onerror = () => pararAudio();
