@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#4B6439">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css?v=36">
+<link rel="stylesheet" href="css/style.css?v=37">
 <script>try{var t=localStorage.getItem('radar_tema_v1');if(t==='escuro'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.tema='escuro';}catch(e){}</script>
 </head>
 <body>
@@ -294,15 +294,22 @@
           <div>
             <h2>Checklist semanal da casa</h2>
             <p id="checklist-status" class="pequeno" aria-live="polite">0 de 6 itens concluídos esta semana.</p>
+            <p id="checklist-data" class="pequeno checklist-data"></p>
           </div>
-          <button type="button" id="btn-limpar-checklist" class="btn-mini">Reiniciar semana</button>
+          <div class="checklist-topo-acoes">
+            <strong id="checklist-pct" class="checklist-pct">0%</strong>
+            <button type="button" id="btn-limpar-checklist" class="btn-mini">Reiniciar semana</button>
+          </div>
         </div>
 
         <div class="progresso-barra" role="progressbar" aria-label="Progresso do checklist semanal" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="checklist-barra">
           <div class="progresso-fill" id="checklist-fill"></div>
         </div>
 
-        <p id="checklist-gabi" class="balao checklist-balao" aria-live="polite">Vamos começar! Marque cada item depois de conferir em casa.</p>
+        <div class="checklist-recado">
+          <img src="img/gabi.png" alt="" width="40" height="40" aria-hidden="true">
+          <p id="checklist-gabi" aria-live="polite">Vamos começar! Marque cada item depois de conferir em casa.</p>
+        </div>
 
         <ul class="checklist-itens" id="checklist-lista">
           <li><label><input type="checkbox" data-check="caixa"><span><strong>Caixas d'água e tonéis</strong> bem tampados e sem frestas.</span></label></li>
@@ -507,7 +514,7 @@
 </footer>
 
 <script src="js/chart.umd.js"></script>
-<script src="js/charts.js?v=36"></script>
-<script src="js/app.js?v=36"></script>
+<script src="js/charts.js?v=37"></script>
+<script src="js/app.js?v=37"></script>
 </body>
 </html>

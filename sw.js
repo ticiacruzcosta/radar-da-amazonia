@@ -1,11 +1,11 @@
 // Service worker: permite abrir o site sem internet mantendo atualizações em dia
-const VERSAO = 'radar-v36';
+const VERSAO = 'radar-v37';
 const ARQUIVOS = [
   './',
   'index.html',
-  'css/style.css?v=36',
-  'js/app.js?v=36',
-  'js/charts.js?v=36',
+  'css/style.css?v=37',
+  'js/app.js?v=37',
+  'js/charts.js?v=37',
   'js/chart.umd.js',
   'data/estados.json',
   'data/estados/RO.json',

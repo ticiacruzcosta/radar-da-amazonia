@@ -951,11 +951,17 @@ function configurarChecklist() {
   const checks = [...document.querySelectorAll('#checklist-lista input[type="checkbox"]')];
   if (!checks.length) return;
 
+  let ultimaData = '';
+
   const atualizarUI = () => {
     const marcados = checks.filter((c) => c.checked).length;
     const total = checks.length;
     const pct = Math.round((marcados / total) * 100);
-    $('checklist-status').textContent = marcados + ' de ' + total + ' itens concluídos esta semana (' + pct + '%).';
+    $('checklist-status').textContent = marcados + ' de ' + total + ' itens concluídos esta semana.';
+    const pctEl = $('checklist-pct');
+    if (pctEl) pctEl.textContent = pct + '%';
+    const dataEl = $('checklist-data');
+    if (dataEl) dataEl.textContent = ultimaData ? 'Última vistoria registrada: ' + ultimaData : '';
     $('checklist-fill').style.width = pct + '%';
     $('checklist-barra').setAttribute('aria-valuenow', String(marcados));
 
@@ -974,12 +980,16 @@ function configurarChecklist() {
     checks.forEach((c) => {
       c.checked = Boolean(salvo[c.dataset.check]);
     });
+    if (typeof salvo._ultimaData === 'string') ultimaData = salvo._ultimaData;
   } catch (e) {}
 
   checks.forEach((c) => {
     c.addEventListener('change', () => {
       const estado = {};
       checks.forEach((item) => { estado[item.dataset.check] = item.checked; });
+      const temMarcado = checks.some((item) => item.checked);
+      ultimaData = temMarcado ? new Date().toLocaleDateString('pt-BR') : '';
+      if (ultimaData) estado._ultimaData = ultimaData;
       try { localStorage.setItem(CHAVE, JSON.stringify(estado)); } catch (e) {}
       atualizarUI();
     });
@@ -987,6 +997,7 @@ function configurarChecklist() {
 
   $('btn-limpar-checklist').addEventListener('click', () => {
     checks.forEach((c) => { c.checked = false; });
+    ultimaData = '';
     try { localStorage.removeItem(CHAVE); } catch (e) {}
     atualizarUI();
     anunciar('Checklist semanal reiniciado.');
