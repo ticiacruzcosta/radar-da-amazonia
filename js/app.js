@@ -617,8 +617,12 @@ function pararAudio() {
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   if (botaoAudioAtivo) {
     botaoAudioAtivo.setAttribute('aria-pressed', 'false');
-    const txt = botaoAudioAtivo.querySelector('#btn-ouvir-txt') || botaoAudioAtivo.querySelector('#btn-ouvir-triagem-txt');
-    if (txt) txt.textContent = botaoAudioAtivo.id === 'btn-ouvir-triagem' ? 'Ouvir orientação' : 'Ouvir resumo';
+    const txt = botaoAudioAtivo.querySelector('#btn-ouvir-txt') || botaoAudioAtivo.querySelector('#btn-ouvir-triagem-txt') || botaoAudioAtivo.querySelector('#btn-ouvir-guia-txt');
+    if (txt) {
+      txt.textContent = botaoAudioAtivo.id === 'btn-ouvir-triagem'
+        ? 'Ouvir orientação'
+        : (botaoAudioAtivo.id === 'btn-ouvir-guia' ? 'Ouvir guia' : 'Ouvir resumo');
+    }
     botaoAudioAtivo = null;
   }
 }
@@ -642,7 +646,7 @@ function falarTexto(texto, btn, textoFalando) {
 
   botaoAudioAtivo = btn;
   btn.setAttribute('aria-pressed', 'true');
-  const spanTxt = btn.querySelector('#btn-ouvir-txt') || btn.querySelector('#btn-ouvir-triagem-txt');
+  const spanTxt = btn.querySelector('#btn-ouvir-txt') || btn.querySelector('#btn-ouvir-triagem-txt') || btn.querySelector('#btn-ouvir-guia-txt');
   if (spanTxt) spanTxt.textContent = textoFalando;
   else btn.textContent = textoFalando;
 
@@ -811,6 +815,21 @@ function configurarAcoesPainel() {
 
   const btnCard = $('btn-baixar-card');
   if (btnCard) btnCard.addEventListener('click', baixarCardAlerta);
+
+  const btnOuvirGuia = $('btn-ouvir-guia');
+  if (btnOuvirGuia) {
+    if (!('speechSynthesis' in window)) {
+      btnOuvirGuia.hidden = true;
+    } else {
+      btnOuvirGuia.addEventListener('click', () => {
+        const resumoGuia =
+          'Guia rápido de Dengue e Malária na Amazônia. ' +
+          'Dengue: transmitida pelo mosquito Aedes aegypti, comum em áreas urbanas. Sintomas: febre alta repentina, dor atrás dos olhos, dor no corpo e manchas vermelhas. Beba bastante líquido, não tome aspirina ou anti-inflamatórios sem receita e procure uma UBS. ' +
+          'Malária: comum após ir a áreas de mata, rio ou zona rural. Sintomas: febre que vai e volta, calafrios fortes e suor intenso. O teste rápido e o tratamento são gratuitos no SUS. Tome todos os comprimidos até o fim.';
+        falarTexto(resumoGuia, btnOuvirGuia, 'Parar áudio');
+      });
+    }
+  }
 }
 
 // ==================== TRIAGEM EDUCATIVA (ABA SINTOMAS) ====================

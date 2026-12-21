@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#4B6439">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css?v=39">
+<link rel="stylesheet" href="css/style.css?v=40">
 <script>try{var t=localStorage.getItem('radar_tema_v1');if(t==='escuro'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.tema='escuro';}catch(e){}</script>
 </head>
 <body>
@@ -347,14 +347,24 @@
 
   <!-- ==================== ABA 4: DENGUE E MALÁRIA ==================== -->
   <div id="aba-malaria" class="aba-conteudo" role="tabpanel" aria-labelledby="tab-malaria" hidden>
-    <section class="aba-cab">
-      <h1>Guia rápido: Dengue e Malária na Amazônia</h1>
-      <p>Na região amazônica, dengue e malária podem começar com febre e dor no corpo parecidos. Entenda as diferenças, os cuidados certos e quando buscar o SUS.</p>
+    <section class="aba-cab guia-cab">
+      <div>
+        <h1>Guia rápido: Dengue e Malária na Amazônia</h1>
+        <p>Na região amazônica, dengue e malária podem começar com febre e dor no corpo parecidos. Entenda as diferenças, os cuidados certos e quando buscar o SUS.</p>
+      </div>
+      <button type="button" id="btn-ouvir-guia" class="btn-acao" aria-pressed="false">
+        <svg class="ic-btn" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 5L6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        <span id="btn-ouvir-guia-txt">Ouvir guia</span>
+      </button>
     </section>
 
     <section>
-      <h2>Dengue</h2>
-      <div class="card texto">
+      <div class="card texto guia-card guia-dengue">
+        <div class="guia-topo">
+          <span class="selo verdade">DENGUE</span>
+          <h2>Dengue</h2>
+          <span class="guia-sub">Mosquito <em>Aedes aegypti</em> · Mais comum em áreas urbanas</span>
+        </div>
         <p>Transmitida pelo mosquito <em>Aedes aegypti</em> (que se cria em água limpa e parada e pica mais durante o dia), a dengue é muito comum em áreas urbanas.</p>
         <ul>
           <li><strong>Sintomas comuns:</strong> febre alta repentina, dor atrás dos olhos, dor forte no corpo e nas articulações, dor de cabeça e manchas vermelhas na pele.</li>
@@ -365,8 +375,12 @@
     </section>
 
     <section>
-      <h2>Malária</h2>
-      <div class="card texto">
+      <div class="card texto guia-card guia-malaria">
+        <div class="guia-topo">
+          <span class="selo alerta-laranja">MALÁRIA</span>
+          <h2>Malária</h2>
+          <span class="guia-sub">Mosquito <em>Anopheles</em> · Áreas de mata, rio e zona rural</span>
+        </div>
         <p>Na Amazônia, qualquer febre depois de ir a áreas de mata, beira de rio, zona rural ou garimpo merece investigação rápida de malária. A doença tem cura e o tratamento é gratuito no SUS.</p>
         <ul>
           <li><strong>Sintomas comuns:</strong> febre (que pode ir e voltar em ciclos), calafrios intensos, suor excessivo, dor de cabeça, cansaço e dor no corpo.</li>
@@ -378,16 +392,19 @@
 
     <section>
       <h2>Como se proteger das duas doenças</h2>
-      <div class="grade3">
+      <div class="grade3 guia-dicas">
         <article class="card">
+          <span class="guia-ic" aria-hidden="true"><svg class="ic-btn" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
           <h3>Horários de maior risco</h3>
           <p>O mosquito da dengue (<em>Aedes</em>) pica mais durante o dia; já o da malária (<em>Anopheles</em>) pica mais ao entardecer, à noite e ao amanhecer.</p>
         </article>
         <article class="card">
+          <span class="guia-ic" aria-hidden="true"><svg class="ic-btn" viewBox="0 0 24 24" focusable="false"><path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3z"/><path d="M9.5 12l1.8 1.8 3.5-3.6"/></svg></span>
           <h3>Mosquiteiro, telas e repelente</h3>
           <p>Elimine água parada em casa, use repelente nas áreas expostas e durma sob mosquiteiro ou com telas em janelas e portas.</p>
         </article>
         <article class="card">
+          <span class="guia-ic" aria-hidden="true"><svg class="ic-btn" viewBox="0 0 24 24" focusable="false"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>
           <h3>Não se automedique</h3>
           <p>Remédios sem diagnóstico podem agravar a dengue ou mascarar a malária. Ao primeiro sinal de febre, procure a UBS.</p>
         </article>
@@ -528,7 +545,7 @@
 </footer>
 
 <script src="js/chart.umd.js"></script>
-<script src="js/charts.js?v=39"></script>
-<script src="js/app.js?v=39"></script>
+<script src="js/charts.js?v=40"></script>
+<script src="js/app.js?v=40"></script>
 </body>
 </html>

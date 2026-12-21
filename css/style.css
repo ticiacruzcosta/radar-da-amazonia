@@ -234,7 +234,19 @@ h2{font-size:clamp(1.25rem,4.5vw,1.55rem);font-weight:800;letter-spacing:-.02em;
 .checklist-itens input[type="checkbox"]{width:20px;height:20px;margin-top:.1rem;accent-color:var(--floresta);flex-shrink:0;cursor:pointer}
 .checklist-itens input[type="checkbox"]:checked+span{text-decoration:line-through;color:var(--mudo)}
 
-/* Ações da aba Malária */
+/* Ações e cards da aba Guia (Dengue e Malária) */
+.guia-cab{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem}
+.guia-card{border-top:3px solid #4A6638}
+.guia-malaria{border-top-color:var(--n3)}
+.guia-malaria li{background:#FDF6F0;border-color:#EFCFB6;border-left-color:var(--n3)}
+.guia-topo{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-bottom:.85rem;padding-bottom:.75rem;border-bottom:1px solid var(--borda)}
+.guia-topo .selo{margin-bottom:0}
+.guia-topo h2{margin:0;font-size:1.25rem}
+.guia-sub{font-size:.84rem;color:var(--mudo);margin-left:auto}
+.guia-ic{width:38px;height:38px;border-radius:10px;background:var(--folha);color:var(--floresta);display:inline-flex;align-items:center;justify-content:center;margin-bottom:.65rem;flex-shrink:0}
+.guia-ic .ic-btn{width:20px;height:20px}
+.guia-dicas .card{border-top:1px solid var(--borda)}
+.guia-dicas .card:hover{border-color:rgba(75,100,57,.28)}
 .acoes-malaria{margin-top:1.25rem}
 
 /* Quiz interativo Mito ou Verdade (Aba Perguntas) */
@@ -510,6 +522,8 @@ a:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible,su
 [data-tema="escuro"] .triagem-alarme:has(.btn-triagem[data-val="sim"][aria-pressed="true"]){background:var(--rosa-caixa-bg);border-color:var(--rosa-caixa-borda);border-left-color:var(--n4)}
 [data-tema="escuro"] .triagem-alarme .btn-triagem[data-val="sim"][aria-pressed="true"]{background:#B02F21;border-color:#B02F21;color:#fff}
 [data-tema="escuro"] .comparativo li{background:rgba(255,255,255,.05)}
+[data-tema="escuro"] .guia-malaria li{background:#2D2219;border-color:#684830;border-left-color:var(--n3)}
+[data-tema="escuro"] .guia-ic{background:var(--folha);color:var(--n1)}
 [data-tema="escuro"] .triagem-resultado[data-urgencia="3"]{background:#302318;border-color:#6B482D}
 [data-tema="escuro"] .triagem-resultado[data-urgencia="2"]{background:#2D2715;border-color:#6B5827}
 [data-tema="escuro"] .progresso-barra{background:#2B3829}
