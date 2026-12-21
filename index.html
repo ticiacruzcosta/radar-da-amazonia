@@ -8,21 +8,23 @@
 <meta name="theme-color" content="#4B6439">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css?v=33">
+<link rel="stylesheet" href="css/style.css?v=34">
 <script>try{var t=localStorage.getItem('radar_tema_v1');if(t==='escuro'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.tema='escuro';}catch(e){}</script>
 </head>
 <body>
 <a class="skip-link" href="#topo">Pular para o conteúdo principal</a>
 <div class="aviso" role="note">
-  <span>Este site é informativo e <strong>não substitui um profissional de saúde</strong>.</span>
-  <div class="fonte-controles" role="group" aria-label="Acessibilidade visual">
-    <button type="button" id="btn-fonte-menor" class="btn-fonte" aria-label="Diminuir tamanho do texto">A-</button>
-    <button type="button" id="btn-fonte-padrao" class="btn-fonte" aria-label="Tamanho padrão do texto">A</button>
-    <button type="button" id="btn-fonte-maior" class="btn-fonte" aria-label="Aumentar tamanho do texto">A+</button>
-    <button type="button" id="btn-tema" class="btn-fonte btn-tema" aria-pressed="false" aria-label="Ativar tema escuro">
-      <svg class="ic-tema" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-      <span id="btn-tema-txt">Escuro</span>
-    </button>
+  <div class="aviso-inner">
+    <span>Este site é informativo e <strong>não substitui um profissional de saúde</strong>.</span>
+    <div class="fonte-controles" role="group" aria-label="Acessibilidade visual">
+      <button type="button" id="btn-fonte-menor" class="btn-fonte" aria-label="Diminuir tamanho do texto">A-</button>
+      <button type="button" id="btn-fonte-padrao" class="btn-fonte" aria-label="Tamanho padrão do texto">A</button>
+      <button type="button" id="btn-fonte-maior" class="btn-fonte" aria-label="Aumentar tamanho do texto">A+</button>
+      <button type="button" id="btn-tema" class="btn-fonte btn-tema" aria-pressed="false" aria-label="Ativar tema escuro">
+        <svg class="ic-tema" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <span id="btn-tema-txt">Escuro</span>
+      </button>
+    </div>
   </div>
 </div>
 <p id="offline" class="offline" role="status" aria-live="polite" hidden>Você está sem internet. Mostrando os últimos dados salvos neste aparelho.</p>
@@ -478,7 +480,7 @@
 </footer>
 
 <script src="js/chart.umd.js"></script>
-<script src="js/charts.js?v=33"></script>
-<script src="js/app.js?v=33"></script>
+<script src="js/charts.js?v=34"></script>
+<script src="js/app.js?v=34"></script>
 </body>
 </html>
