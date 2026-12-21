@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#4B6439">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css?v=34">
+<link rel="stylesheet" href="css/style.css?v=35">
 <script>try{var t=localStorage.getItem('radar_tema_v1');if(t==='escuro'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.tema='escuro';}catch(e){}</script>
 </head>
 <body>
@@ -474,13 +474,40 @@
 </main>
 
 <footer>
-  <p><b>Radar da Amazônia</b> · Feito em Rondônia, para a Amazônia</p>
-  <p>Cobertura: 9 estados da Amazônia Legal (AC, AM, AP, MA, MT, PA, RO, RR e TO)</p>
-  <p>Fontes oficiais: <a href="https://info.dengue.mat.br" rel="noopener">InfoDengue</a>, Ministério da Saúde, SUS, AGEVISA-RO · Código aberto · 1º Hackathon Tech Girls</p>
+  <div class="rodape-inner">
+    <div class="rodape-grade">
+      <div class="rodape-col">
+        <a class="rodape-marca" href="#painel" data-ir-aba="painel">
+          <img src="icons/icon.svg" alt="" width="30" height="30">
+          <span>Radar da Amazônia</span>
+        </a>
+        <p>Feito em Rondônia, para a Amazônia. Cobertura dos 9 estados da Amazônia Legal (AC, AM, AP, MA, MT, PA, RO, RR e TO).</p>
+      </div>
+      <div class="rodape-col">
+        <h3>Navegação</h3>
+        <ul class="rodape-links">
+          <li><a href="#painel" data-ir-aba="painel">Painel da cidade</a></li>
+          <li><a href="#sintomas" data-ir-aba="sintomas">Triagem de sintomas</a></li>
+          <li><a href="#prevencao" data-ir-aba="prevencao">Checklist de prevenção</a></li>
+          <li><a href="#malaria" data-ir-aba="malaria">Guia de dengue e malária</a></li>
+          <li><a href="#perguntas" data-ir-aba="perguntas">Mito ou verdade e FAQ</a></li>
+        </ul>
+      </div>
+      <div class="rodape-col">
+        <h3>Fontes e emergência</h3>
+        <p>Dados oficiais: <a href="https://info.dengue.mat.br" target="_blank" rel="noopener">InfoDengue</a>, Ministério da Saúde, SUS e AGEVISA-RO.</p>
+        <p class="rodape-tel">Emergência: <a href="tel:192">SAMU 192</a> · <a href="tel:136">Disque Saúde 136</a></p>
+      </div>
+    </div>
+    <div class="rodape-base">
+      <span>Projeto de <a href="https://github.com/ticiacruzcosta/radar-da-amazonia" target="_blank" rel="noopener">código aberto</a> · 1º Hackathon Tech Girls</span>
+      <span>Informativo — não substitui um profissional de saúde.</span>
+    </div>
+  </div>
 </footer>
 
 <script src="js/chart.umd.js"></script>
-<script src="js/charts.js?v=34"></script>
-<script src="js/app.js?v=34"></script>
+<script src="js/charts.js?v=35"></script>
+<script src="js/app.js?v=35"></script>
 </body>
 </html>
