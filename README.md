@@ -93,7 +93,9 @@ radar-da-amazonia/
 │   ├── orientacoes.json          # Orientações por nível de alerta (1 a 4) e sinais de alarme
 │   └── estados/                  # Séries semanais por município (AC, AM, AP, MA, MT, PA, RO, RR, TO)
 ├── icons/
-│   └── icon.svg                  # Ícone do aplicativo e favicon
+│   ├── icon.svg                  # Ícone vetorial e favicon
+│   ├── icon-192.png              # Ícone PWA 192×192 (Android/iOS)
+│   └── icon-512.png              # Ícone PWA 512×512 (instalação)
 ├── img/
 │   └── gabi.png                  # Mascote Gabi (onça-pintada)
 ├── js/
@@ -103,6 +105,7 @@ radar-da-amazonia/
 ├── scripts/
 │   └── baixar_dados.py           # Coleta de dados do IBGE e InfoDengue
 ├── index.html                    # Aplicação principal (5 abas)
+├── LICENSE                       # Licença MIT
 ├── manifest.json                 # Configuração de PWA
 ├── sw.js                         # Service Worker para funcionamento offline
 └── README.md
@@ -134,15 +137,13 @@ radar-da-amazonia/
 - **Séries numéricas apenas para dengue:** o conteúdo de **malária** no aplicativo é educativo (triagem, guia e quiz); o painel estatístico exibe séries históricas de dengue.
 - **Dependência de voz do sistema para áudio:** a leitura em voz alta usa a `speechSynthesis` do navegador, cuja qualidade e disponibilidade em `pt-BR` variam conforme o dispositivo.
 - **Atalhos externos exigem internet:** abrir a busca de UBS/UPA no Google Maps ou compartilhar no WhatsApp requer conexão ativa.
-- **Ícone PWA apenas em SVG:** o `manifest.json` declara somente `icons/icon.svg` (sem PNGs `192×192` e `512×512` para dispositivos mais antigos).
 
 ---
 
 ## Próximos passos
 
-- Adicionar ícones PNG (`192×192` e `512×512`) ao `manifest.json` para ampliar a compatibilidade de instalação PWA em iOS e Android mais antigos.
-- Integrar séries epidemiológicas oficiais de malária ao painel conforme disponibilidade de APIs públicas abertas.
-- Adicionar um arquivo `LICENSE` ao repositório para formalizar os termos de uso do código aberto.
+- Integrar séries epidemiológicas oficiais de malária ao painel assim que houver API pública aberta equivalente ao InfoDengue.
+- Adicionar testes automatizados de acessibilidade e de integridade dos dados gerados.
 
 ---
 
@@ -157,4 +158,4 @@ radar-da-amazonia/
 
 - **Letícia Cruz Costa** — 1º Hackathon Tech Girls
 - **Repositório:** https://github.com/ticiacruzcosta/radar-da-amazonia
-- **Licença:** código aberto (arquivo `LICENSE` a definir)
+- **Licença:** [MIT](LICENSE)

@@ -1,5 +1,5 @@
 // Service worker: permite abrir o site sem internet mantendo atualizações em dia
-const VERSAO = 'radar-v49';
+const VERSAO = 'radar-v50';
 const ARQUIVOS = [
   './',
   'index.html',
@@ -19,6 +19,8 @@ const ARQUIVOS = [
   'data/estados/TO.json',
   'data/orientacoes.json',
   'icons/icon.svg',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
   'img/gabi.png',
   'manifest.json',
 ];
