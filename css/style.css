@@ -41,7 +41,12 @@ p,li{margin:0;overflow-wrap:break-word}
 .skip-link:focus{left:0;outline:3px solid #fff;outline-offset:-3px}
 
 /* Faixas superiores */
-.aviso{background:var(--aviso-bg);border-bottom:1px solid rgba(38,51,32,.06);padding:.42rem .85rem;font-size:.82rem;text-align:center;color:var(--tinta)}
+.aviso{background:var(--aviso-bg);border-bottom:1px solid rgba(38,51,32,.06);padding:.42rem .85rem;font-size:.82rem;text-align:center;color:var(--tinta);display:flex;align-items:center;justify-content:center;gap:.75rem;flex-wrap:wrap}
+.fonte-controles{display:inline-flex;align-items:center;gap:.2rem}
+.btn-fonte{min-width:30px;height:28px;padding:0 .45rem;border-radius:6px;border:1px solid rgba(38,51,32,.18);background:rgba(252,251,247,.75);color:var(--tinta);font:inherit;font-size:.76rem;font-weight:700;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
+.btn-fonte:hover:not(:disabled){background:#fff;border-color:var(--floresta)}
+.btn-fonte[aria-pressed="true"]{background:var(--floresta);border-color:var(--floresta);color:#fff}
+.btn-fonte:disabled{opacity:.45;cursor:default}
 .offline{background:var(--offline-bg);border-bottom:1px solid var(--offline-borda);margin:0;padding:.5rem .85rem;text-align:center;font-size:.86rem}
 
 /* Cabeçalho mobile-first */
@@ -87,6 +92,8 @@ input:disabled,select:disabled{opacity:.6;cursor:wait}
 
 .erro-box{margin-top:.6rem;margin-bottom:.6rem;padding:.75rem 1rem;background:var(--erro-bg);border:1px solid var(--erro-borda);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;font-size:.9rem}
 .erro-box[hidden]{display:none}
+.aviso-busca{width:min(1048px,calc(100% - 1.5rem));margin:.5rem auto 0;padding:.65rem 1rem;background:var(--offline-bg);border:1px solid var(--offline-borda);border-radius:12px;font-size:.86rem;color:var(--tinta)}
+.aviso-busca[hidden]{display:none}
 
 /* Botões (área de toque mínima 44px) */
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.6rem 1.4rem;border-radius:99px;background:var(--floresta);color:#fff;text-decoration:none;border:1.5px solid var(--floresta);cursor:pointer;font-family:inherit;font-size:.92rem;font-weight:600;line-height:1.2;text-align:center;box-shadow:0 2px 6px rgba(75,100,57,.2);transition:background-color .15s ease,color .15s ease,border-color .15s ease,transform .12s ease,box-shadow .15s ease}
@@ -163,6 +170,8 @@ h2{font-size:clamp(1.25rem,4.5vw,1.55rem);font-weight:800;letter-spacing:-.02em;
 
 /* Triagem interativa (Aba Sintomas) */
 .triagem-card{padding:1.25rem}
+.triagem-topo{margin-bottom:.85rem}
+.triagem-topo .pequeno{margin:0;font-weight:600;color:var(--tinta)}
 .triagem-lista{display:flex;flex-direction:column;gap:.9rem}
 .triagem-item{border:1px solid var(--borda);border-radius:14px;padding:.95rem 1rem;margin:0;background:#F9F7F1}
 .triagem-item legend{font-size:.94rem;line-height:1.45;color:var(--tinta);padding:0 .25rem;margin-bottom:.65rem;font-weight:500}
@@ -182,6 +191,9 @@ h2{font-size:clamp(1.25rem,4.5vw,1.55rem);font-weight:800;letter-spacing:-.02em;
 .triagem-resultado ul{list-style:none;margin:0 0 1rem;padding:0;display:flex;flex-direction:column;gap:.45rem}
 .triagem-resultado li{padding:.55rem .8rem;border-radius:10px;background:rgba(255,255,255,.72);font-size:.9rem;line-height:1.4}
 .triagem-res-botoes{display:flex;flex-wrap:wrap;gap:.65rem}
+.btn-emergencia{background:var(--n4);border-color:var(--n4);color:#fff}
+.btn-emergencia:hover{background:#7E1F14;border-color:#7E1F14}
+.triagem-resultado:not([data-urgencia="4"]) .btn-emergencia{display:none}
 .comparativo ul{list-style:none;margin:.6rem 0 0;padding:0;display:flex;flex-direction:column;gap:.5rem}
 .comparativo li{font-size:.9rem;line-height:1.45;color:var(--tinta)}
 .alerta-laranja{background:var(--n3)}
@@ -248,6 +260,9 @@ h2{font-size:clamp(1.25rem,4.5vw,1.55rem);font-weight:800;letter-spacing:-.02em;
 .rosa li::before{content:"•";color:var(--n4);font-weight:800;flex-shrink:0}
 .verde{background:var(--verde-caixa-bg);border:1px solid var(--verde-caixa-borda);border-left:4px solid var(--floresta)}
 .rosa{background:var(--rosa-caixa-bg);border:1px solid var(--rosa-caixa-borda);border-left:4px solid var(--n4)}
+.emergencia-links{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem;padding-top:.65rem;border-top:1px solid rgba(158,42,28,.14)}
+.emergencia-links a{display:inline-flex;align-items:center;min-height:36px;padding:.25rem .75rem;border-radius:8px;background:rgba(255,255,255,.78);border:1px solid rgba(158,42,28,.25);color:var(--n4);text-decoration:none;font-size:.84rem;font-weight:700;transition:background-color .15s ease,border-color .15s ease}
+.emergencia-links a:hover{background:#fff;border-color:var(--n4)}
 
 /* Malária */
 .texto{padding:1.25rem}
@@ -383,4 +398,10 @@ a:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible,su
   .mini{min-width:195px;max-width:225px}
   .grade4{grid-template-columns:repeat(4,minmax(0,1fr))}
   .painel-corpo{grid-template-columns:210px minmax(0,1fr)}
+}
+
+/* Respeita preferência de movimento reduzido (WCAG 2.3.3) */
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }

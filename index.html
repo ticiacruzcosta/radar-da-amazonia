@@ -12,7 +12,14 @@
 </head>
 <body>
 <a class="skip-link" href="#topo">Pular para o conteúdo principal</a>
-<div class="aviso" role="note">Este site é informativo e <strong>não substitui um profissional de saúde</strong>.</div>
+<div class="aviso" role="note">
+  <span>Este site é informativo e <strong>não substitui um profissional de saúde</strong>.</span>
+  <div class="fonte-controles" role="group" aria-label="Tamanho do texto">
+    <button type="button" id="btn-fonte-menor" class="btn-fonte" aria-label="Diminuir tamanho do texto">A-</button>
+    <button type="button" id="btn-fonte-padrao" class="btn-fonte" aria-label="Tamanho padrão do texto">A</button>
+    <button type="button" id="btn-fonte-maior" class="btn-fonte" aria-label="Aumentar tamanho do texto">A+</button>
+  </div>
+</div>
 <p id="offline" class="offline" role="status" aria-live="polite" hidden>Você está sem internet. Mostrando os últimos dados salvos neste aparelho.</p>
 
 <header class="nav">
@@ -39,6 +46,7 @@
   <span id="erro-texto"></span>
   <button type="button" id="btn-tentar" class="btn btn-claro">Tentar de novo</button>
 </div>
+<p id="aviso-busca" class="aviso-busca" role="status" aria-live="polite" hidden></p>
 <p id="status-leitor" class="sr" aria-live="polite"></p>
 
 <main id="topo" tabindex="-1">
@@ -99,7 +107,14 @@
         </div>
         <div class="duas">
           <div class="caixa verde"><h3>O que fazer agora</h3><p id="o-texto"></p><ul id="o-acoes"></ul></div>
-          <div class="caixa rosa"><h3>Procure atendimento imediato</h3><ul id="o-sinais"></ul></div>
+          <div class="caixa rosa">
+            <h3>Procure atendimento imediato</h3>
+            <ul id="o-sinais"></ul>
+            <div class="emergencia-links">
+              <a href="tel:192">Ligar 192 (SAMU)</a>
+              <a href="tel:136">Disque Saúde 136</a>
+            </div>
+          </div>
         </div>
         <p id="atualizado" class="pequeno"></p>
         <p id="fonte-aviso" class="pequeno"></p>
@@ -160,6 +175,9 @@
 
     <section>
       <div class="card triagem-card">
+        <div class="triagem-topo">
+          <p id="triagem-progresso" class="pequeno" aria-live="polite">0 de 5 perguntas respondidas</p>
+        </div>
         <div id="triagem-perguntas" class="triagem-lista">
           <fieldset class="triagem-item">
             <legend>1. Há algum <strong>sinal de alarme</strong> agora? (dor forte na barriga, vômitos que não param, sangramento no nariz/gengiva, tontura/desmaio ou falta de ar)</legend>
@@ -212,10 +230,11 @@
             <span id="triagem-selo" class="pilula"></span>
             <button type="button" id="btn-ouvir-triagem" class="btn-acao" aria-pressed="false"><svg class="ic-btn" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 5L6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span id="btn-ouvir-triagem-txt">Ouvir orientação</span></button>
           </div>
-          <h2 id="triagem-titulo"></h2>
+          <h2 id="triagem-titulo" tabindex="-1"></h2>
           <p id="triagem-texto"></p>
           <ul id="triagem-passos"></ul>
           <div class="triagem-res-botoes">
+            <a class="btn btn-emergencia" href="tel:192">Ligar 192 (SAMU)</a>
             <a id="btn-ubs-triagem" class="btn" href="https://www.google.com/maps/search/UBS+ou+UPA" target="_blank" rel="noopener"><svg class="ic-btn" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>Encontrar UBS / UPA perto de mim</a>
             <button type="button" id="btn-refazer-triagem" class="btn btn-claro">Refazer perguntas</button>
           </div>

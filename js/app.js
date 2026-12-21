@@ -12,8 +12,43 @@ let municipiosDoEstado = [];
 let tentarNovamenteFn = null;
 let ultimoPainel = null;
 let botaoAudioAtivo = null;
+let timerAvisoBusca = null;
 const cacheEstados = {};
 const ABAS_VALIDAS = ['painel', 'sintomas', 'prevencao', 'malaria', 'perguntas'];
+const CHAVE_LOCAL = 'radar_local_v1';
+const CHAVE_FONTE = 'radar_fonte_v1';
+
+function salvarLocal(uf, municipio, estadoInteiro) {
+  try {
+    localStorage.setItem(CHAVE_LOCAL, JSON.stringify({ uf, municipio, estadoInteiro: Boolean(estadoInteiro) }));
+  } catch (e) {}
+}
+
+function lerLocalSalvo() {
+  try {
+    const bruto = localStorage.getItem(CHAVE_LOCAL);
+    return bruto ? JSON.parse(bruto) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function mostrarAvisoBusca(mensagem) {
+  const el = $('aviso-busca');
+  if (!el) return;
+  el.textContent = mensagem;
+  el.hidden = false;
+  clearTimeout(timerAvisoBusca);
+  timerAvisoBusca = setTimeout(() => { el.hidden = true; }, 6500);
+}
+
+function limparAvisoBusca() {
+  const el = $('aviso-busca');
+  if (!el) return;
+  clearTimeout(timerAvisoBusca);
+  el.hidden = true;
+  el.textContent = '';
+}
 
 const $ = (id) => document.getElementById(id);
 function preencherLista(el, itens) {
@@ -87,6 +122,7 @@ function configurarEventos() {
   const aplicarBusca = (permitirParcial) => {
     const encontrado = encontrarOpcao(campoMuni.value, permitirParcial);
     if (!encontrado) return false;
+    limparAvisoBusca();
     campoMuni.value = encontrado;
     if (encontrado === OPCAO_ESTADO_INTEIRO) {
       mostrarEstadoInteiro(estadoAtual);
@@ -96,18 +132,31 @@ function configurarEventos() {
     return true;
   };
 
-  campoMuni.addEventListener('input', () => aplicarBusca(false));
+  const avisarNaoEncontrado = (digitado) => {
+    const atual = modoEstadoInteiro ? OPCAO_ESTADO_INTEIRO : municipioAtual;
+    const msg = 'Município "' + digitado + '" ainda não está no painel deste estado. Mostrando ' + atual + ' — você também pode escolher "Estado inteiro".';
+    mostrarAvisoBusca(msg);
+    anunciar(msg);
+  };
+
+  campoMuni.addEventListener('input', () => {
+    limparAvisoBusca();
+    aplicarBusca(false);
+  });
   campoMuni.addEventListener('change', () => aplicarBusca(true));
   campoMuni.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      if (!aplicarBusca(true)) {
-        anunciar('Município não encontrado neste estado. Escolha uma opção da lista.');
+      const digitado = campoMuni.value.trim();
+      if (!aplicarBusca(true) && digitado) {
+        avisarNaoEncontrado(digitado);
       }
     }
   });
   campoMuni.addEventListener('blur', () => {
-    if (!encontrarOpcao(campoMuni.value, false)) {
+    const digitado = campoMuni.value.trim();
+    if (!encontrarOpcao(digitado, false)) {
+      if (digitado) avisarNaoEncontrado(digitado);
       campoMuni.value = modoEstadoInteiro ? OPCAO_ESTADO_INTEIRO : municipioAtual;
     }
   });
@@ -129,6 +178,7 @@ function configurarEventos() {
 
 async function carregar() {
   limparErro();
+  limparAvisoBusca();
   try {
     const [e, o] = await Promise.all([
       fetch('data/estados.json'),
@@ -154,11 +204,19 @@ async function carregar() {
     selEstado.add(new Option(est.nome + ' (' + est.sigla + ')', est.sigla));
   });
 
-  const inicial = estados.some((est) => est.sigla === 'RO') ? 'RO' : estados[0].sigla;
+  const salvo = lerLocalSalvo();
+  const ufSalvaValida = salvo && estados.some((est) => est.sigla === salvo.uf) ? salvo.uf : null;
+  const inicial = ufSalvaValida || (estados.some((est) => est.sigla === 'RO') ? 'RO' : estados[0].sigla);
+  if (ufSalvaValida && salvo.estadoInteiro) modoEstadoInteiro = true;
+
   selEstado.value = inicial;
   montarDropdownEstado(selEstado, estados);
 
-  await carregarEstado(inicial, inicial === 'RO' ? 'Porto Velho' : null);
+  const muniPreferido = ufSalvaValida
+    ? (salvo.estadoInteiro ? null : salvo.municipio)
+    : (inicial === 'RO' ? 'Porto Velho' : null);
+
+  await carregarEstado(inicial, muniPreferido);
 }
 
 function montarDropdownEstado(selEstado, estados) {
@@ -268,6 +326,7 @@ async function carregarEstado(uf, municipioPreferido) {
   const nomeEstado = infoEstado ? infoEstado.nome : uf;
 
   limparErro();
+  limparAvisoBusca();
 
   if (!cacheEstados[uf]) {
     campoMuni.disabled = true;
@@ -443,6 +502,7 @@ function mostrar(uf, nome) {
   const m = dadosEstado.municipios[nome];
   const rotulo = nome + ' (' + uf + ')';
   const nivel = m.nivel[m.nivel.length - 1] || 1;
+  salvarLocal(uf, nome, false);
 
   renderizarPainel({
     rotuloMini: rotulo,
@@ -465,6 +525,7 @@ function mostrarEstadoInteiro(uf) {
   const nomeEstado = dadosEstado.nome || uf;
   const qtd = nomes.length;
   const plural = qtd === 1 ? '1 município incluído' : qtd + ' municípios incluídos';
+  salvarLocal(uf, municipioAtual, true);
 
   renderizarPainel({
     rotuloMini: nomeEstado + ' (' + uf + ') – soma parcial',
@@ -754,6 +815,13 @@ function configurarTriagem() {
   const respostas = {};
   const botoes = document.querySelectorAll('.btn-triagem');
   const resBox = $('triagem-resultado');
+  const progEl = $('triagem-progresso');
+
+  const atualizarProgressoTriagem = () => {
+    if (!progEl) return;
+    const qtd = Object.keys(respostas).length;
+    progEl.textContent = qtd + ' de 5 perguntas respondidas';
+  };
 
   botoes.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -762,6 +830,7 @@ function configurarTriagem() {
       document.querySelectorAll('.btn-triagem[data-perg="' + perg + '"]').forEach((b) => {
         b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
       });
+      atualizarProgressoTriagem();
     });
   });
 
@@ -769,6 +838,7 @@ function configurarTriagem() {
     Object.keys(respostas).forEach((k) => delete respostas[k]);
     botoes.forEach((b) => b.setAttribute('aria-pressed', 'false'));
     resBox.hidden = true;
+    atualizarProgressoTriagem();
     pararAudio();
   };
 
@@ -854,6 +924,7 @@ function configurarTriagem() {
     $('triagem-texto').textContent = texto;
     preencherLista($('triagem-passos'), passos);
     resBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    $('triagem-titulo').focus({ preventScroll: true });
     anunciar('Orientação gerada: ' + titulo);
   });
 
@@ -976,7 +1047,37 @@ window.addEventListener('online', atualizarOnline);
 window.addEventListener('offline', atualizarOnline);
 atualizarOnline();
 
+function configurarTamanhoFonte() {
+  const niveis = [100, 112.5, 125];
+  const bMenor = $('btn-fonte-menor');
+  const bPadrao = $('btn-fonte-padrao');
+  const bMaior = $('btn-fonte-maior');
+  if (!bMenor || !bPadrao || !bMaior) return;
+
+  let idx = 0;
+  try {
+    const salvo = Number(localStorage.getItem(CHAVE_FONTE));
+    if (salvo >= 0 && salvo < niveis.length) idx = salvo;
+  } catch (e) {}
+
+  const aplicar = (anunciarMudanca) => {
+    document.documentElement.style.fontSize = niveis[idx] + '%';
+    bMenor.disabled = idx === 0;
+    bMaior.disabled = idx === niveis.length - 1;
+    bPadrao.setAttribute('aria-pressed', idx === 0 ? 'true' : 'false');
+    bMaior.setAttribute('aria-pressed', idx > 0 ? 'true' : 'false');
+    try { localStorage.setItem(CHAVE_FONTE, String(idx)); } catch (e) {}
+    if (anunciarMudanca) anunciar('Tamanho do texto ajustado para ' + niveis[idx] + '%.');
+  };
+
+  bMenor.addEventListener('click', () => { if (idx > 0) { idx--; aplicar(true); } });
+  bPadrao.addEventListener('click', () => { idx = 0; aplicar(true); });
+  bMaior.addEventListener('click', () => { if (idx < niveis.length - 1) { idx++; aplicar(true); } });
+  aplicar(false);
+}
+
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+configurarTamanhoFonte();
 configurarAbas();
 configurarEventos();
 configurarAcoesPainel();
