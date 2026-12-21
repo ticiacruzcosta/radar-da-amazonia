@@ -1,5 +1,5 @@
-// Service worker: permite abrir o site sem internet
-const VERSAO = 'radar-v22';
+// Service worker: permite abrir o site sem internet mantendo atualizações em dia
+const VERSAO = 'radar-v24';
 const ARQUIVOS = [
   './',
   'index.html',
@@ -27,18 +27,24 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
-  const ehDado = e.request.url.includes('/data/');
-  if (ehDado) { // rede primeiro, cache como reserva (salva cada estado visitado)
+  const url = e.request.url;
+  const ehAssetPesado = url.includes('/img/') || url.includes('/icons/') || url.includes('chart.umd.js');
+
+  if (ehAssetPesado) {
+    // Cache primeiro para imagens, ícones e biblioteca Chart.js
+    e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request)));
+  } else {
+    // Rede primeiro com fallback para cache (garante atualizações e funciona offline)
     e.respondWith(
       fetch(e.request)
         .then((r) => {
-          const c = r.clone();
-          caches.open(VERSAO).then((x) => x.put(e.request, c));
+          if (r && r.ok) {
+            const c = r.clone();
+            caches.open(VERSAO).then((x) => x.put(e.request, c));
+          }
           return r;
         })
         .catch(() => caches.match(e.request))
     );
-  } else { // cache primeiro
-    e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request)));
   }
 });

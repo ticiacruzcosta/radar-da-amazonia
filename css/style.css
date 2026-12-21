@@ -50,11 +50,20 @@ p,li{margin:0;overflow-wrap:break-word}
 .logo{display:inline-flex;align-items:center;gap:.6rem;font-weight:800;font-size:1rem;line-height:1.08;color:#364B28;text-decoration:none;min-height:44px;align-self:flex-start;flex-shrink:0}
 .logo img{width:38px;height:38px;flex-shrink:0}
 
-/* Links em grade 2x2 no celular com toque >= 44px */
-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem}
-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.45rem .75rem;border-radius:99px;color:var(--tinta);text-decoration:none;font-size:.9rem;font-weight:500;white-space:nowrap;transition:background-color .15s ease,color .15s ease}
-nav a:first-child{background:var(--folha);border:1px solid #BFCFA9;font-weight:600}
-nav a:hover{background:var(--folha)}
+/* Abas de navegação (mobile-first com toque >= 44px) */
+nav,.abas-nav{display:flex;flex-wrap:wrap;gap:.35rem}
+.aba-btn{flex:1 1 calc(33.33% - .35rem);display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.45rem .7rem;border-radius:99px;border:1px solid transparent;background:transparent;color:var(--tinta);font-family:inherit;font-size:.88rem;font-weight:500;white-space:nowrap;cursor:pointer;transition:background-color .15s ease,color .15s ease,border-color .15s ease}
+.aba-btn:hover{background:var(--folha)}
+.aba-btn[aria-selected="true"]{background:var(--folha);border-color:#BFCFA9;color:var(--floresta);font-weight:700}
+
+/* Painéis de abas */
+.aba-conteudo[hidden]{display:none}
+.aba-conteudo{animation:entrarAba .22s ease}
+@keyframes entrarAba{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.aba-conteudo{animation:none}}
+.aba-cab{margin-top:1.25rem;margin-bottom:1.4rem}
+.aba-cab h1{font-size:clamp(1.55rem,6vw,2.35rem);font-weight:800;letter-spacing:-.025em;line-height:1.12;margin-bottom:.6rem}
+.aba-cab p{color:var(--mudo);max-width:64ch;font-size:.96rem}
 
 .nav-acoes{display:flex;flex-direction:column;gap:.5rem;width:100%}
 .seletor-local{display:flex;flex-direction:column;width:100%;border:1px solid #D5CEBC;border-radius:16px;background:var(--card);overflow:visible;transition:border-color .15s ease}
@@ -140,6 +149,75 @@ h2{font-size:clamp(1.25rem,4.5vw,1.55rem);font-weight:800;letter-spacing:-.02em;
 .btn-mini[aria-pressed="true"]{background:var(--floresta);border-color:var(--floresta);color:#fff}
 .aviso-escopo{margin:.85rem 0 0;padding:.7rem .9rem;background:var(--offline-bg);border:1px solid var(--offline-borda);border-radius:12px;font-size:.86rem;color:var(--tinta)}
 .aviso-escopo[hidden]{display:none}
+
+/* Barra de ações rápidas (áudio, WhatsApp, baixar card, UBS) */
+.acoes-rapidas{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.85rem}
+.btn-acao{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:42px;padding:.45rem .9rem;border-radius:99px;border:1px solid #C9C2AF;background:var(--card);color:var(--tinta);text-decoration:none;font-family:inherit;font-size:.84rem;font-weight:600;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .12s ease}
+.btn-acao:hover{background:var(--folha);border-color:var(--floresta);color:var(--tinta)}
+.btn-acao:active{transform:translateY(1px)}
+.btn-acao[aria-pressed="true"]{background:var(--floresta);border-color:var(--floresta);color:#fff}
+.btn-whats{background:#EAF5EC;border-color:#B5D9BC;color:#1D5C2E}
+.btn-whats:hover{background:#D8EEDC;border-color:#2F7D42;color:#154723}
+
+/* Triagem interativa (Aba Sintomas) */
+.triagem-card{padding:1.25rem}
+.triagem-lista{display:flex;flex-direction:column;gap:.9rem}
+.triagem-item{border:1px solid var(--borda);border-radius:14px;padding:.95rem 1rem;margin:0;background:#F9F7F1}
+.triagem-item legend{font-size:.94rem;line-height:1.45;color:var(--tinta);padding:0 .25rem;margin-bottom:.65rem;font-weight:500}
+.triagem-opcoes{display:flex;gap:.55rem;flex-wrap:wrap}
+.btn-triagem{flex:1 1 110px;min-height:44px;padding:.45rem 1rem;border-radius:12px;border:1.5px solid #CFC8B6;background:var(--card);color:var(--tinta);font-family:inherit;font-size:.9rem;font-weight:600;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.btn-triagem:hover{background:var(--folha);border-color:var(--floresta)}
+.btn-triagem[aria-pressed="true"]{background:var(--floresta);border-color:var(--floresta);color:#fff}
+.triagem-acoes{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.15rem}
+.triagem-resultado{margin-top:1.25rem;padding:1.2rem;border-radius:16px;border:1px solid var(--borda);border-left:5px solid var(--floresta);background:var(--verde-caixa-bg)}
+.triagem-resultado[hidden]{display:none}
+.triagem-resultado[data-urgencia="4"]{background:var(--rosa-caixa-bg);border-color:var(--rosa-caixa-borda);border-left-color:var(--n4)}
+.triagem-resultado[data-urgencia="3"]{background:#FDF4EC;border-color:#EFC9AE;border-left-color:var(--n3)}
+.triagem-resultado[data-urgencia="2"]{background:#FFF9E6;border-color:#E8D59B;border-left-color:var(--n2)}
+.triagem-res-topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.7rem}
+.triagem-resultado h2{font-size:1.2rem;margin-bottom:.45rem}
+.triagem-resultado>p{font-size:.94rem;color:var(--tinta);margin-bottom:.75rem}
+.triagem-resultado ul{list-style:none;margin:0 0 1rem;padding:0;display:flex;flex-direction:column;gap:.45rem}
+.triagem-resultado li{padding:.55rem .8rem;border-radius:10px;background:rgba(255,255,255,.72);font-size:.9rem;line-height:1.4}
+.triagem-res-botoes{display:flex;flex-wrap:wrap;gap:.65rem}
+.comparativo ul{list-style:none;margin:.6rem 0 0;padding:0;display:flex;flex-direction:column;gap:.5rem}
+.comparativo li{font-size:.9rem;line-height:1.45;color:var(--tinta)}
+.alerta-laranja{background:var(--n3)}
+
+/* Checklist interativo (Aba Prevenção) */
+.checklist-card{padding:1.25rem}
+.checklist-topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.85rem}
+.checklist-topo h2{margin-bottom:.2rem}
+.checklist-topo .pequeno{margin-top:0}
+.progresso-barra{width:100%;height:12px;border-radius:99px;background:#E5E0D1;overflow:hidden;margin-bottom:.9rem}
+.progresso-fill{height:100%;width:0%;background:var(--floresta);border-radius:99px;transition:width .25s ease}
+.checklist-balao{position:static!important;width:100%!important;max-width:none!important;margin-bottom:1rem;background:var(--verde-caixa-bg);border-color:var(--verde-caixa-borda)}
+.checklist-itens{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.55rem}
+.checklist-itens label{display:flex;align-items:flex-start;gap:.75rem;padding:.75rem .9rem;border-radius:12px;border:1px solid var(--borda);background:#F9F7F1;cursor:pointer;font-size:.92rem;line-height:1.45;transition:background-color .15s ease,border-color .15s ease}
+.checklist-itens label:hover{background:var(--folha);border-color:#BFCFA9}
+.checklist-itens input[type="checkbox"]{width:20px;height:20px;margin-top:.1rem;accent-color:var(--floresta);flex-shrink:0;cursor:pointer}
+.checklist-itens input[type="checkbox"]:checked+span{text-decoration:line-through;color:var(--mudo)}
+
+/* Ações da aba Malária */
+.acoes-malaria{margin-top:1.25rem}
+
+/* Quiz interativo Mito ou Verdade (Aba Perguntas) */
+.quiz-topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.65rem;margin-bottom:.9rem}
+.quiz-topo .pequeno{margin-top:0;font-weight:600;color:var(--tinta)}
+.grade2{display:grid;grid-template-columns:minmax(0,1fr);gap:.9rem}
+.quiz-card{display:flex;flex-direction:column;gap:.8rem;padding:1.2rem}
+.quiz-card h3{margin:0;font-size:1rem;line-height:1.35}
+.quiz-botoes{display:flex;gap:.55rem}
+.btn-quiz{flex:1 1 0;min-height:44px;padding:.45rem .8rem;border-radius:12px;border:1.5px solid #CFC8B6;background:#F9F7F1;color:var(--tinta);font-family:inherit;font-size:.9rem;font-weight:700;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
+.btn-quiz:hover:not(:disabled){background:var(--folha);border-color:var(--floresta)}
+.btn-quiz:disabled{opacity:.65;cursor:default}
+.btn-quiz.escolhido-certo{background:var(--n1);border-color:var(--n1);color:#fff;opacity:1}
+.btn-quiz.escolhido-errado{background:var(--n4);border-color:var(--n4);color:#fff;opacity:1}
+.quiz-feedback[hidden]{display:none}
+.quiz-feedback{padding:.85rem .95rem;border-radius:12px;background:#F9F7F1;border:1px solid var(--borda)}
+.quiz-status{font-weight:700;font-size:.9rem;margin-bottom:.3rem;color:var(--tinta)}
+.quiz-card.acertou{border-top:3px solid var(--n1)}
+.quiz-card.errou{border-top:3px solid var(--n4)}
 .pequeno{font-size:.82rem;color:var(--mudo);margin-top:.7rem}
 .pequeno:empty{display:none}
 
@@ -238,8 +316,8 @@ a:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible,su
 @media(min-width:768px){
   .nav,.erro-box{width:min(1048px,calc(100% - 2rem))}
   .nav{margin-top:.9rem;margin-bottom:.9rem;padding:.65rem 1rem;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.65rem}
-  nav{display:flex;align-items:center;gap:.25rem;flex-wrap:wrap}
-  nav a{min-height:44px;padding:.45rem .85rem}
+  nav,.abas-nav{display:flex;align-items:center;gap:.25rem;flex-wrap:wrap}
+  .aba-btn{flex:0 0 auto;min-height:42px;padding:.42rem .85rem}
 
   .nav-acoes{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.55rem;width:100%}
   .seletor-local{flex-direction:row;align-items:center;width:auto;min-height:44px;padding:0 .55rem 0 .8rem;border-radius:99px;overflow:visible}
@@ -262,7 +340,7 @@ a:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible,su
 
   .mascote{flex-direction:row;justify-content:flex-start;align-items:flex-end;min-height:295px;padding-top:2.2rem;padding-left:.25rem;gap:0}
   .mascote img{width:min(100%,225px)}
-  .balao{position:absolute;top:.85rem;left:145px;right:auto;z-index:2;width:auto;max-width:185px;font-size:.82rem}
+  .mascote .balao{position:absolute;top:.85rem;left:145px;right:auto;z-index:2;width:auto;max-width:185px;font-size:.82rem}
   .mini{position:absolute;right:0;bottom:1rem;z-index:2;width:auto;min-width:185px;max-width:215px;padding:.75rem .95rem}
 
   .card{padding:1.2rem}
@@ -270,6 +348,7 @@ a:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible,su
   .texto ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem}
   .grade4{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
   .grade3{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+  .grade2{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
   .grade3 .card{padding:1.35rem}
 
   .painel{padding:1.45rem 1.65rem}
@@ -295,10 +374,10 @@ a:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible,su
 @media(min-width:1040px){
   .nav{position:sticky;top:.75rem;z-index:40;flex-wrap:nowrap;padding:.6rem 1.05rem;background:rgba(252,251,247,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
   .nav-acoes{width:auto;flex-wrap:nowrap}
-  #municipio{width:112px}
+  #municipio{width:146px}
   #estado{max-width:142px}
   .mascote img{width:min(100%,235px)}
-  .balao{top:1rem;left:168px;right:auto;max-width:190px}
+  .mascote .balao{top:1rem;left:168px;right:auto;max-width:190px}
   .mini{min-width:195px;max-width:225px}
   .grade4{grid-template-columns:repeat(4,minmax(0,1fr))}
   .painel-corpo{grid-template-columns:210px minmax(0,1fr)}

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Radar da Amazônia – Dengue e malária explicadas em poucas palavras</title>
-<meta name="description" content="Painel de dengue por município na Amazônia Legal, com orientações práticas, guia de malária e modo offline. Feito em Rondônia, para a Amazônia.">
+<meta name="description" content="Painel de dengue por município na Amazônia Legal, com triagem educativa, áudio offline, compartilhamento no WhatsApp, guia de malária e modo offline. Feito em Rondônia, para a Amazônia.">
 <meta name="theme-color" content="#4B6439">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -16,8 +16,14 @@
 <p id="offline" class="offline" role="status" aria-live="polite" hidden>Você está sem internet. Mostrando os últimos dados salvos neste aparelho.</p>
 
 <header class="nav">
-  <a class="logo" href="#topo"><img src="icons/icon.svg" alt="" width="34" height="34"><span>Radar da<br>Amazônia</span></a>
-  <nav aria-label="Principal"><a href="#painel">Painel</a><a href="#prevencao">Prevenção</a><a href="#malaria">Malária</a><a href="#perguntas">Perguntas</a></nav>
+  <a class="logo" href="#painel" data-ir-aba="painel"><img src="icons/icon.svg" alt="" width="34" height="34"><span>Radar da<br>Amazônia</span></a>
+  <nav class="abas-nav" role="tablist" aria-label="Navegação principal">
+    <button type="button" class="aba-btn" id="tab-painel" role="tab" aria-selected="true" aria-controls="aba-painel" data-aba="painel">Painel</button>
+    <button type="button" class="aba-btn" id="tab-sintomas" role="tab" aria-selected="false" aria-controls="aba-sintomas" data-aba="sintomas" tabindex="-1">Sintomas</button>
+    <button type="button" class="aba-btn" id="tab-prevencao" role="tab" aria-selected="false" aria-controls="aba-prevencao" data-aba="prevencao" tabindex="-1">Prevenção</button>
+    <button type="button" class="aba-btn" id="tab-malaria" role="tab" aria-selected="false" aria-controls="aba-malaria" data-aba="malaria" tabindex="-1">Malária</button>
+    <button type="button" class="aba-btn" id="tab-perguntas" role="tab" aria-selected="false" aria-controls="aba-perguntas" data-aba="perguntas" tabindex="-1">Perguntas</button>
+  </nav>
   <div class="nav-acoes">
     <div class="seletor-local" role="search" aria-label="Selecionar município e estado">
       <label class="sr" for="municipio">Buscar ou escolher município</label>
@@ -26,9 +32,9 @@
       <label class="sr" for="estado">Estado</label>
       <select id="estado"></select>
     </div>
-    <a class="btn btn-claro" href="#painel">Ver meu município</a>
   </div>
 </header>
+
 <div id="erro-box" class="erro-box" role="alert" hidden>
   <span id="erro-texto"></span>
   <button type="button" id="btn-tentar" class="btn btn-claro">Tentar de novo</button>
@@ -36,121 +42,386 @@
 <p id="status-leitor" class="sr" aria-live="polite"></p>
 
 <main id="topo" tabindex="-1">
-  <section class="hero">
-    <div>
-      <h1>Dengue e malária explicadas em poucas palavras.</h1>
-      <p>Escolha seu estado e município na Amazônia Legal, veja como está a situação e saiba o que fazer hoje. Feito em Rondônia, para a Amazônia.</p>
-      <div class="botoes"><a class="btn" href="#painel">Ver meu município</a><a class="btn btn-claro" href="#prevencao">Como me prevenir</a></div>
-    </div>
-    <div class="mascote">
-      <p class="balao">Olá! Sou o Gabi. Vamos proteger nossa comunidade?</p>
-      <img src="img/gabi.png" alt="Gabi, onça-pintada de colete verde, mascote do Radar da Amazônia" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'plano-b',textContent:'🐆'}))">
-      <div class="mini" aria-live="polite"><b id="mini-muni">…</b><span id="mini-resumo">Carregando</span><em id="mini-nivel" class="pilula"></em></div>
-    </div>
-  </section>
-
-  <section id="prevencao">
-    <h2>O que o Radar faz por você</h2>
-    <div class="grade4">
-      <article class="card">
-        <svg class="ic" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-          <rect x="6" y="21" width="6" height="12" rx="2" fill="#D5E2C3" stroke="#3E552E" stroke-width="1.8"/>
-          <rect x="16" y="14" width="6" height="19" rx="2" fill="#BBD0A0" stroke="#3E552E" stroke-width="1.8"/>
-          <rect x="26" y="8" width="6" height="25" rx="2" fill="#89A666" stroke="#3E552E" stroke-width="1.8"/>
-          <path d="M4 33h32" stroke="#3E552E" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-        <h3>Painel por município</h3>
-        <p>Gráfico semanal e tendência do seu município.</p>
-      </article>
-      <article class="card">
-        <svg class="ic" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-          <rect x="9" y="8" width="22" height="26" rx="4" fill="#D5E2C3" stroke="#3E552E" stroke-width="1.8"/>
-          <rect x="14" y="5" width="12" height="6" rx="2" fill="#9BB67A" stroke="#3E552E" stroke-width="1.8"/>
-          <path d="M14 17l1.8 1.8 3.2-3.4M21.5 17.5h5M14 23l1.8 1.8 3.2-3.4M21.5 23.5h5M14 29h12.5" fill="none" stroke="#3E552E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <h3>Orientações práticas</h3>
-        <p>O que fazer muda conforme o nível de alerta.</p>
-      </article>
-      <article class="card">
-        <svg class="ic" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-          <path d="M16 7h8v9h9v8h-9v9h-8v-9H7v-8h9V7z" fill="#D5E2C3" stroke="#3E552E" stroke-width="1.8" stroke-linejoin="round"/>
-          <path d="M23 32c0-6 4.5-10 11-10-1 6.5-5 10.5-11 10Z" fill="#89A666" stroke="#3E552E" stroke-width="1.6" stroke-linejoin="round"/>
-          <path d="M23.5 31.5l6.5-6" stroke="#3E552E" stroke-width="1.5" stroke-linecap="round"/>
-        </svg>
-        <h3>Guia de malária</h3>
-        <p>Sintomas, teste rápido e UBS mais próxima.</p>
-      </article>
-      <article class="card">
-        <svg class="ic" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-          <rect x="8" y="7" width="17" height="27" rx="3.5" fill="#D5E2C3" stroke="#3E552E" stroke-width="1.8"/>
-          <path d="M14.5 29.5h4" stroke="#3E552E" stroke-width="1.8" stroke-linecap="round"/>
-          <path d="M21 14a11 11 0 0 1 13 0M23.5 18a7 7 0 0 1 8 0M26.5 21.8a2.5 2.5 0 0 1 2 0" fill="none" stroke="#3E552E" stroke-width="1.8" stroke-linecap="round"/>
-          <path d="M20 11l14 14" stroke="#3E552E" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-        <h3>Modo offline</h3>
-        <p>Abre sem internet com dados salvos no aparelho.</p>
-      </article>
-    </div>
-  </section>
-
-  <section id="painel">
-    <h2 id="p-titulo">Painel</h2>
-    <div class="card painel">
-      <div class="painel-topo">
-        <h3 id="p-sub">Situação</h3>
-        <em id="p-nivel" class="pilula"></em>
-        <button type="button" id="btn-estado-inteiro" class="btn-mini" aria-pressed="false">Ver estado inteiro</button>
-        <span class="pequeno">Casos por semana</span>
-      </div>
-      <p id="aviso-escopo" class="aviso-escopo" role="note" hidden></p>
-      <div class="painel-corpo">
-        <div class="anel" id="anel" role="group" aria-label="Tendência de casos"><div class="anel-miolo"><small id="anel-lbl">Tendência</small><b id="anel-val">–</b><span class="anel-ref">últimas 3 sem.</span></div></div>
-        <div class="grafico">
-          <canvas id="grafico" role="img" aria-label="Gráfico de casos de dengue por semana" aria-describedby="grafico-desc"></canvas>
-          <p id="grafico-desc" class="sr"></p>
+  <!-- ==================== ABA 1: PAINEL ==================== -->
+  <div id="aba-painel" class="aba-conteudo" role="tabpanel" aria-labelledby="tab-painel">
+    <section class="hero">
+      <div>
+        <h1>Dengue e malária explicadas em poucas palavras.</h1>
+        <p>Escolha seu estado e município na Amazônia Legal, veja como está a situação e saiba o que fazer hoje. Feito em Rondônia, para a Amazônia.</p>
+        <div class="botoes">
+          <a class="btn" href="#painel-secao">Ver painel da cidade</a>
+          <button type="button" class="btn btn-claro" data-ir-aba="sintomas">Estou com sintomas</button>
         </div>
       </div>
-      <div class="duas">
-        <div class="caixa verde"><h3>O que fazer agora</h3><p id="o-texto"></p><ul id="o-acoes"></ul></div>
-        <div class="caixa rosa"><h3>Procure atendimento imediato</h3><ul id="o-sinais"></ul></div>
+      <div class="mascote">
+        <p class="balao">Olá! Sou o Gabi. Vamos proteger nossa comunidade?</p>
+        <img src="img/gabi.png" alt="Gabi, onça-pintada de colete verde, mascote do Radar da Amazônia" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'plano-b',textContent:'🐆'}))">
+        <div class="mini" aria-live="polite"><b id="mini-muni">…</b><span id="mini-resumo">Carregando</span><em id="mini-nivel" class="pilula"></em></div>
       </div>
-      <p id="atualizado" class="pequeno"></p>
-      <p id="fonte-aviso" class="pequeno"></p>
-    </div>
-  </section>
+    </section>
 
-  <section id="malaria">
-    <h2>Malária</h2>
-    <div class="card texto">
-      <p>Na região amazônica, febre depois de ir a áreas de mata, rio ou garimpo pode ser malária.</p>
-      <ul>
-        <li>Sintomas comuns: febre, calafrios, suor, dor de cabeça e dor no corpo.</li>
-        <li>O teste rápido e a gota espessa são oferecidos no SUS.</li>
-        <li>Procure uma UBS ou UPA logo que a febre começar. Não tome remédio por conta própria.</li>
-      </ul>
-    </div>
-  </section>
+    <section id="painel-secao">
+      <h2 id="p-titulo">Painel</h2>
+      <div class="card painel">
+        <div class="painel-topo">
+          <h3 id="p-sub">Situação</h3>
+          <em id="p-nivel" class="pilula"></em>
+          <button type="button" id="btn-estado-inteiro" class="btn-mini" aria-pressed="false">Ver estado inteiro</button>
+          <span class="pequeno">Casos por semana</span>
+        </div>
 
-  <section>
-    <h2>Mito ou verdade?</h2>
-    <div class="grade3">
-      <article class="card"><span class="selo mito">MITO</span><h3>Quem já teve dengue não pega de novo.</h3><p>Existem 4 tipos do vírus, então é possível ter dengue mais de uma vez.</p></article>
-      <article class="card"><span class="selo verdade">VERDADE</span><h3>O mosquito se cria em água limpa e parada.</h3><p>Vasos, calhas e pneus com água são criadouros comuns.</p></article>
-      <article class="card"><span class="selo verdade">VERDADE</span><h3>O teste de malária é gratuito.</h3><p>Oferecido gratuitamente pelo SUS.</p></article>
-    </div>
-  </section>
+        <div class="acoes-rapidas" role="group" aria-label="Ações rápidas do painel">
+          <button type="button" id="btn-ouvir" class="btn-acao" aria-pressed="false">
+            <span aria-hidden="true">🔊</span> <span id="btn-ouvir-txt">Ouvir resumo</span>
+          </button>
+          <button type="button" id="btn-whatsapp" class="btn-acao btn-whats">
+            <span aria-hidden="true">💬</span> Enviar no WhatsApp
+          </button>
+          <button type="button" id="btn-baixar-card" class="btn-acao">
+            <span aria-hidden="true">🖼️</span> Baixar imagem do alerta
+          </button>
+          <a id="btn-ubs-painel" class="btn-acao" href="https://www.google.com/maps/search/UBS+ou+UPA" target="_blank" rel="noopener">
+            <span aria-hidden="true">🏥</span> UBS / UPA próxima
+          </a>
+        </div>
 
-  <section id="perguntas" class="faq-cta">
-    <div>
-      <h2>Perguntas frequentes</h2>
-      <details open><summary>Este site substitui uma consulta?</summary><p>Não. É informativo. Havendo sintomas, procure uma UBS ou UPA.</p></details>
-      <details><summary>Quais estados e municípios estão no painel?</summary><p>O painel cobre os 9 estados da Amazônia Legal: Acre (AC), Amapá (AP), Amazonas (AM), Maranhão (MA), Mato Grosso (MT), Pará (PA), Rondônia (RO), Roraima (RR) e Tocantins (TO). Ao todo, são 41 municípios, incluindo todas as capitais e principais cidades de cada estado (no Maranhão, São Luís). Você também pode usar o botão “Ver estado inteiro” para ver a soma dos municípios incluídos naquele estado.</p></details>
-      <details><summary>De onde vêm os dados?</summary><p>De dados abertos do InfoDengue, atualizados por semana para a Amazônia Legal. As orientações seguem materiais gerais do Ministério da Saúde e do SUS.</p></details>
-      <details><summary>Funciona sem internet?</summary><p>Sim. Depois do primeiro acesso, o site guarda os últimos dados consultados no aparelho para você abrir mesmo sem sinal.</p></details>
-      <details><summary>O site guarda meus dados pessoais?</summary><p>Não. Ele usa só dados públicos por município e não pede nenhuma informação sua.</p></details>
-    </div>
-    <div class="cta"><h2>Proteja sua casa e sua comunidade</h2><p>Veja agora como está a situação no seu município.</p><a class="btn btn-claro" href="#painel">Ver meu município</a></div>
-  </section>
+        <p id="aviso-escopo" class="aviso-escopo" role="note" hidden></p>
+        <div class="painel-corpo">
+          <div class="anel" id="anel" role="group" aria-label="Tendência de casos"><div class="anel-miolo"><small id="anel-lbl">Tendência</small><b id="anel-val">–</b><span class="anel-ref">últimas 3 sem.</span></div></div>
+          <div class="grafico">
+            <canvas id="grafico" role="img" aria-label="Gráfico de casos de dengue por semana" aria-describedby="grafico-desc"></canvas>
+            <p id="grafico-desc" class="sr"></p>
+          </div>
+        </div>
+        <div class="duas">
+          <div class="caixa verde"><h3>O que fazer agora</h3><p id="o-texto"></p><ul id="o-acoes"></ul></div>
+          <div class="caixa rosa"><h3>Procure atendimento imediato</h3><ul id="o-sinais"></ul></div>
+        </div>
+        <p id="atualizado" class="pequeno"></p>
+        <p id="fonte-aviso" class="pequeno"></p>
+      </div>
+    </section>
+
+    <section>
+      <h2>O que o Radar faz por você</h2>
+      <div class="grade4">
+        <article class="card">
+          <svg class="ic" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+            <rect x="6" y="21" width="6" height="12" rx="2" fill="#D5E2C3" stroke="#3E552E" stroke-width="1.8"/>
+            <rect x="16" y="14" width="6" height="19" rx="2" fill="#BBD0A0" stroke="#3E552E" stroke-width="1.8"/>
+            <rect x="26" y="8" width="6" height="25" rx="2" fill="#89A666" stroke="#3E552E" stroke-width="1.8"/>
+            <path d="M4 33h32" stroke="#3E552E" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <h3>Painel por município</h3>
+          <p>Gráfico semanal, tendência e alerta oficial do InfoDengue.</p>
+        </article>
+        <article class="card">
+          <svg class="ic" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+            <rect x="9" y="8" width="22" height="26" rx="4" fill="#D5E2C3" stroke="#3E552E" stroke-width="1.8"/>
+            <rect x="14" y="5" width="12" height="6" rx="2" fill="#9BB67A" stroke="#3E552E" stroke-width="1.8"/>
+            <path d="M14 17l1.8 1.8 3.2-3.4M21.5 17.5h5M14 23l1.8 1.8 3.2-3.4M21.5 23.5h5M14 29h12.5" fill="none" stroke="#3E552E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <h3>Triagem e prevenção</h3>
+          <p>Guia rápido de sintomas e checklist semanal para proteger sua casa.</p>
+        </article>
+        <article class="card">
+          <svg class="ic" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+            <path d="M16 7h8v9h9v8h-9v9h-8v-9H7v-8h9V7z" fill="#D5E2C3" stroke="#3E552E" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M23 32c0-6 4.5-10 11-10-1 6.5-5 10.5-11 10Z" fill="#89A666" stroke="#3E552E" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M23.5 31.5l6.5-6" stroke="#3E552E" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <h3>Guia de malária</h3>
+          <p>Sintomas, teste rápido gratuito no SUS e UBS mais próxima.</p>
+        </article>
+        <article class="card">
+          <svg class="ic" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+            <rect x="8" y="7" width="17" height="27" rx="3.5" fill="#D5E2C3" stroke="#3E552E" stroke-width="1.8"/>
+            <path d="M14.5 29.5h4" stroke="#3E552E" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M21 14a11 11 0 0 1 13 0M23.5 18a7 7 0 0 1 8 0M26.5 21.8a2.5 2.5 0 0 1 2 0" fill="none" stroke="#3E552E" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M20 11l14 14" stroke="#3E552E" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <h3>Modo offline e áudio</h3>
+          <p>Funciona sem internet e lê o resumo em voz alta.</p>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== ABA 2: SINTOMAS (TRIAGEM) ==================== -->
+  <div id="aba-sintomas" class="aba-conteudo" role="tabpanel" aria-labelledby="tab-sintomas" hidden>
+    <section class="aba-cab">
+      <h1>Estou com sintomas: o que fazer?</h1>
+      <p>Responda 5 perguntas rápidas para saber se o caso pede atendimento imediato, teste de malária ou avaliação de dengue na UBS. <strong>Nenhuma resposta é salva nem enviada para a internet.</strong></p>
+    </section>
+
+    <section>
+      <div class="card triagem-card">
+        <div id="triagem-perguntas" class="triagem-lista">
+          <fieldset class="triagem-item">
+            <legend>1. Há algum <strong>sinal de alarme</strong> agora? (dor forte na barriga, vômitos que não param, sangramento no nariz/gengiva, tontura/desmaio ou falta de ar)</legend>
+            <div class="triagem-opcoes">
+              <button type="button" class="btn-triagem" data-perg="alarme" data-val="sim" aria-pressed="false">Sim</button>
+              <button type="button" class="btn-triagem" data-perg="alarme" data-val="nao" aria-pressed="false">Não</button>
+            </div>
+          </fieldset>
+
+          <fieldset class="triagem-item">
+            <legend>2. Você está com <strong>febre</strong> ou teve febre nos últimos 7 dias?</legend>
+            <div class="triagem-opcoes">
+              <button type="button" class="btn-triagem" data-perg="febre" data-val="sim" aria-pressed="false">Sim</button>
+              <button type="button" class="btn-triagem" data-perg="febre" data-val="nao" aria-pressed="false">Não</button>
+            </div>
+          </fieldset>
+
+          <fieldset class="triagem-item">
+            <legend>3. Sente <strong>calafrios fortes seguidos de suor intenso</strong>?</legend>
+            <div class="triagem-opcoes">
+              <button type="button" class="btn-triagem" data-perg="calafrios" data-val="sim" aria-pressed="false">Sim</button>
+              <button type="button" class="btn-triagem" data-perg="calafrios" data-val="nao" aria-pressed="false">Não</button>
+            </div>
+          </fieldset>
+
+          <fieldset class="triagem-item">
+            <legend>4. Nos últimos 30 dias, esteve em área de <strong>mata, beira de rio, zona rural ou garimpo</strong>?</legend>
+            <div class="triagem-opcoes">
+              <button type="button" class="btn-triagem" data-perg="mata" data-val="sim" aria-pressed="false">Sim</button>
+              <button type="button" class="btn-triagem" data-perg="mata" data-val="nao" aria-pressed="false">Não</button>
+            </div>
+          </fieldset>
+
+          <fieldset class="triagem-item">
+            <legend>5. Sente <strong>dor atrás dos olhos</strong>, dor forte no corpo/articulações ou manchas vermelhas na pele?</legend>
+            <div class="triagem-opcoes">
+              <button type="button" class="btn-triagem" data-perg="dorCorpo" data-val="sim" aria-pressed="false">Sim</button>
+              <button type="button" class="btn-triagem" data-perg="dorCorpo" data-val="nao" aria-pressed="false">Não</button>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="triagem-acoes">
+          <button type="button" id="btn-ver-resultado" class="btn">Ver orientação</button>
+          <button type="button" id="btn-limpar-triagem" class="btn btn-claro">Limpar respostas</button>
+        </div>
+
+        <div id="triagem-resultado" class="triagem-resultado" role="region" aria-live="polite" hidden>
+          <div class="triagem-res-topo">
+            <span id="triagem-selo" class="pilula"></span>
+            <button type="button" id="btn-ouvir-triagem" class="btn-acao" aria-pressed="false"><span aria-hidden="true">🔊</span> Ouvir orientação</button>
+          </div>
+          <h2 id="triagem-titulo"></h2>
+          <p id="triagem-texto"></p>
+          <ul id="triagem-passos"></ul>
+          <div class="triagem-res-botoes">
+            <a id="btn-ubs-triagem" class="btn" href="https://www.google.com/maps/search/UBS+ou+UPA" target="_blank" rel="noopener">🏥 Encontrar UBS / UPA perto de mim</a>
+            <button type="button" id="btn-refazer-triagem" class="btn btn-claro">Refazer perguntas</button>
+          </div>
+          <p class="pequeno">Lembrete: esta triagem é educativa e não substitui consulta médica ou exame laboratorial.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Dengue ou Malária? Entenda as diferenças</h2>
+      <div class="duas">
+        <article class="card comparativo">
+          <span class="selo verdade">DENGUE</span>
+          <h3>Mais comum em áreas urbanas</h3>
+          <ul>
+            <li><strong>Mosquito:</strong> <em>Aedes aegypti</em> (pica mais de dia, cria-se em água parada).</li>
+            <li><strong>Sintomas comuns:</strong> febre alta repentina, dor atrás dos olhos, dor forte no corpo e manchas vermelhas.</li>
+            <li><strong>Atenção:</strong> beba muito líquido e não tome aspirina ou anti-inflamatórios sem receita.</li>
+          </ul>
+        </article>
+        <article class="card comparativo">
+          <span class="selo alerta-laranja">MALÁRIA</span>
+          <h3>Mais comum perto de mata, rio e área rural</h3>
+          <ul>
+            <li><strong>Mosquito:</strong> <em>Anopheles</em> (pica mais ao entardecer e amanhecer).</li>
+            <li><strong>Sintomas comuns:</strong> febre que pode ir e voltar, calafrios fortes, suor intenso e dor de cabeça.</li>
+            <li><strong>Atenção:</strong> faça o teste rápido ou gota espessa gratuitamente no SUS e complete todo o tratamento.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== ABA 3: PREVENÇÃO ==================== -->
+  <div id="aba-prevencao" class="aba-conteudo" role="tabpanel" aria-labelledby="tab-prevencao" hidden>
+    <section class="aba-cab">
+      <h1>10 minutos por semana contra a dengue</h1>
+      <p>O ciclo do mosquito leva cerca de 7 a 10 dias. Fazer uma vistoria rápida em casa toda semana quebra esse ciclo. Suas marcações ficam salvas só no seu aparelho.</p>
+    </section>
+
+    <section>
+      <div class="card checklist-card">
+        <div class="checklist-topo">
+          <div>
+            <h2>Checklist semanal da casa</h2>
+            <p id="checklist-status" class="pequeno" aria-live="polite">0 de 6 itens concluídos esta semana.</p>
+          </div>
+          <button type="button" id="btn-limpar-checklist" class="btn-mini">Reiniciar semana</button>
+        </div>
+
+        <div class="progresso-barra" role="progressbar" aria-label="Progresso do checklist semanal" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="checklist-barra">
+          <div class="progresso-fill" id="checklist-fill"></div>
+        </div>
+
+        <p id="checklist-gabi" class="balao checklist-balao" aria-live="polite">Vamos começar! Marque cada item depois de conferir em casa.</p>
+
+        <ul class="checklist-itens" id="checklist-lista">
+          <li><label><input type="checkbox" data-check="caixa"><span><strong>Caixas d'água e tonéis</strong> bem tampados e sem frestas.</span></label></li>
+          <li><label><input type="checkbox" data-check="calhas"><span><strong>Calhas e lajes</strong> limpas, sem folhas nem poças acumuladas.</span></label></li>
+          <li><label><input type="checkbox" data-check="plantas"><span><strong>Pratos de plantas</strong> sem água (ou preenchidos com areia).</span></label></li>
+          <li><label><input type="checkbox" data-check="quintal"><span><strong>Garrafas, baldes e pneus</strong> guardados de boca para baixo ou cobertos.</span></label></li>
+          <li><label><input type="checkbox" data-check="ralos"><span><strong>Ralos, bandejas de geladeira e ar-condicionado</strong> limpos e secos.</span></label></li>
+          <li><label><input type="checkbox" data-check="lixo"><span><strong>Lixeiras e sacos de lixo</strong> bem fechados e fora da chuva.</span></label></li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Proteção no dia a dia</h2>
+      <div class="grade3">
+        <article class="card">
+          <h3>Repelente e roupas</h3>
+          <p>Use repelente nas áreas expostas, especialmente de manhã cedo e no fim da tarde. Roupas claras e compridas ajudam a evitar picadas.</p>
+        </article>
+        <article class="card">
+          <h3>Telas e mosquiteiros</h3>
+          <p>Telas em portas e janelas e mosquiteiros sobre camas e redes protegem crianças, gestantes e idosos durante o descanso.</p>
+        </article>
+        <article class="card">
+          <h3>Mobilize a vizinhança</h3>
+          <p>O mosquito voa entre quintais vizinhos. Compartilhe o alerta do seu município no grupo da família ou do bairro.</p>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== ABA 4: MALÁRIA ==================== -->
+  <div id="aba-malaria" class="aba-conteudo" role="tabpanel" aria-labelledby="tab-malaria" hidden>
+    <section class="aba-cab">
+      <h1>Guia rápido de Malária na Amazônia</h1>
+      <p>Na região amazônica, qualquer febre depois de ir a áreas de mata, beira de rio, zona rural ou garimpo merece investigação rápida de malária.</p>
+    </section>
+
+    <section>
+      <div class="card texto">
+        <p>A malária tem cura, e quanto mais cedo começar o tratamento gratuito no SUS, mais rápida e segura é a recuperação.</p>
+        <ul>
+          <li><strong>Sintomas comuns:</strong> febre (que pode ir e voltar em ciclos), calafrios intensos, suor excessivo, dor de cabeça, cansaço e dor no corpo.</li>
+          <li><strong>Exame gratuito no SUS:</strong> o teste rápido e a gota espessa são oferecidos gratuitamente em UBSs, UPAs e postos de malária.</li>
+          <li><strong>Não pare o tratamento no meio:</strong> mesmo quando a febre passa nos primeiros dias, tome todos os comprimidos até o fim para evitar que a doença volte.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Como se proteger em áreas de risco</h2>
+      <div class="grade3">
+        <article class="card">
+          <h3>Horários de maior risco</h3>
+          <p>O mosquito da malária (<em>Anopheles</em>) costuma picar mais ao entardecer, à noite e ao amanhecer. Redobre o cuidado nesses períodos.</p>
+        </article>
+        <article class="card">
+          <h3>Mosquiteiro e repelente</h3>
+          <p>Durma sob mosquiteiro (preferencialmente impregnado com inseticida) e aplique repelente nas partes descobertas do corpo.</p>
+        </article>
+        <article class="card">
+          <h3>Não se automedique</h3>
+          <p>Remédios sem diagnóstico podem mascarar os sintomas e atrasar o tratamento certo. Ao primeiro sinal de febre, procure a UBS.</p>
+        </article>
+      </div>
+      <div class="botoes acoes-malaria">
+        <a id="btn-ubs-malaria" class="btn" href="https://www.google.com/maps/search/UBS+ou+UPA" target="_blank" rel="noopener">🏥 Encontrar UBS / UPA perto de mim</a>
+        <button type="button" class="btn btn-claro" data-ir-aba="sintomas">Fazer triagem de sintomas</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== ABA 5: PERGUNTAS (QUIZ + FAQ) ==================== -->
+  <div id="aba-perguntas" class="aba-conteudo" role="tabpanel" aria-labelledby="tab-perguntas" hidden>
+    <section class="aba-cab">
+      <h1>Mito ou verdade? Teste seus conhecimentos</h1>
+      <p>Clique em <strong>Mito</strong> ou <strong>Verdade</strong> em cada cartão para descobrir a resposta na hora.</p>
+    </section>
+
+    <section>
+      <div class="quiz-topo">
+        <p id="quiz-placar" class="pequeno" aria-live="polite">Respondidas: 0 de 4 · Acertos: 0</p>
+        <button type="button" id="btn-reiniciar-quiz" class="btn-mini">Jogar de novo</button>
+      </div>
+      <div class="grade2" id="quiz-lista">
+        <article class="card quiz-card" data-resposta="mito">
+          <h3>Quem já teve dengue não pega de novo.</h3>
+          <div class="quiz-botoes">
+            <button type="button" class="btn-quiz" data-escolha="mito">É Mito</button>
+            <button type="button" class="btn-quiz" data-escolha="verdade">É Verdade</button>
+          </div>
+          <div class="quiz-feedback" hidden>
+            <span class="selo mito">MITO</span>
+            <p class="quiz-status"></p>
+            <p>Existem 4 tipos diferentes do vírus da dengue, então uma pessoa pode pegar a doença mais de uma vez.</p>
+          </div>
+        </article>
+
+        <article class="card quiz-card" data-resposta="verdade">
+          <h3>O mosquito da dengue se cria em água limpa e parada.</h3>
+          <div class="quiz-botoes">
+            <button type="button" class="btn-quiz" data-escolha="mito">É Mito</button>
+            <button type="button" class="btn-quiz" data-escolha="verdade">É Verdade</button>
+          </div>
+          <div class="quiz-feedback" hidden>
+            <span class="selo verdade">VERDADE</span>
+            <p class="quiz-status"></p>
+            <p>Vasos, calhas, caixas d'água destampadas e pneus com água acumulada são criadouros comuns.</p>
+          </div>
+        </article>
+
+        <article class="card quiz-card" data-resposta="verdade">
+          <h3>O teste e o tratamento de malária são gratuitos no SUS.</h3>
+          <div class="quiz-botoes">
+            <button type="button" class="btn-quiz" data-escolha="mito">É Mito</button>
+            <button type="button" class="btn-quiz" data-escolha="verdade">É Verdade</button>
+          </div>
+          <div class="quiz-feedback" hidden>
+            <span class="selo verdade">VERDADE</span>
+            <p class="quiz-status"></p>
+            <p>O SUS oferece gratuitamente o exame (gota espessa ou teste rápido) e os medicamentos completos.</p>
+          </div>
+        </article>
+
+        <article class="card quiz-card" data-resposta="mito">
+          <h3>Com suspeita de dengue, pode tomar qualquer anti-inflamatório para a dor.</h3>
+          <div class="quiz-botoes">
+            <button type="button" class="btn-quiz" data-escolha="mito">É Mito</button>
+            <button type="button" class="btn-quiz" data-escolha="verdade">É Verdade</button>
+          </div>
+          <div class="quiz-feedback" hidden>
+            <span class="selo mito">MITO</span>
+            <p class="quiz-status"></p>
+            <p>Aspirina e anti-inflamatórios (como ibuprofeno) podem aumentar o risco de sangramento na dengue. Sempre siga orientação médica.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="faq-cta">
+      <div>
+        <h2>Perguntas frequentes</h2>
+        <details open><summary>Este site substitui uma consulta?</summary><p>Não. É informativo. Havendo sintomas, procure uma UBS ou UPA.</p></details>
+        <details><summary>Quais estados e municípios estão no painel?</summary><p>O painel cobre os 9 estados da Amazônia Legal: Acre (AC), Amapá (AP), Amazonas (AM), Maranhão (MA), Mato Grosso (MT), Pará (PA), Rondônia (RO), Roraima (RR) e Tocantins (TO). Ao todo, são 41 municípios, incluindo todas as capitais e principais cidades de cada estado (no Maranhão, São Luís). Você também pode usar o botão “Ver estado inteiro” para ver a soma dos municípios incluídos naquele estado.</p></details>
+        <details><summary>De onde vêm os dados?</summary><p>De dados abertos do InfoDengue, atualizados automaticamente toda semana para a Amazônia Legal. As orientações seguem materiais gerais do Ministério da Saúde e do SUS.</p></details>
+        <details><summary>Funciona sem internet?</summary><p>Sim. Depois do primeiro acesso, o site guarda os últimos dados consultados no aparelho para você abrir mesmo sem sinal — inclusive a triagem, o checklist e a leitura em áudio.</p></details>
+        <details><summary>O site guarda meus dados pessoais?</summary><p>Não. Ele usa só dados públicos por município e não envia nenhuma informação sua para servidores externos.</p></details>
+      </div>
+      <div class="cta">
+        <h2>Proteja sua casa e sua comunidade</h2>
+        <p>Veja agora como está a situação no seu município.</p>
+        <button type="button" class="btn btn-claro" data-ir-aba="painel">Voltar ao painel</button>
+      </div>
+    </section>
+  </div>
 </main>
 
 <footer>

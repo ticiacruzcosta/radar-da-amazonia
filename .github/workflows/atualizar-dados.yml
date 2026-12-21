@@ -1,0 +1,40 @@
+name: Atualizar dados InfoDengue e IBGE
+
+on:
+  schedule:
+    # Toda segunda-feira às 08:00 UTC (04:00 em Rondônia)
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar-dados:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependências
+        run: pip install requests
+
+      - name: Baixar dados atualizados do IBGE e InfoDengue
+        run: python scripts/baixar_dados.py
+
+      - name: Salvar alterações se houver novos dados
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -n "$(git status --porcelain data/)" ]; then
+            git add data/
+            git commit -m "Atualização automática semanal dos dados (InfoDengue/IBGE)"
+            git push
+          else
+            echo "Nenhuma alteração nos dados desta semana."
+          fi

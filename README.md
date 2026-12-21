@@ -20,11 +20,14 @@ O painel cobre os **9 estados da Amazônia Legal**, com **41 municípios** (toda
 - **Tocantins (TO):** Araguaína, Gurupi, Palmas, Paraíso do Tocantins e Porto Nacional
 
 ## Funcionalidades
-- Escolha de estado e busca de município da Amazônia Legal, com gráfico semanal de casos
-- Visão **Estado inteiro** com aviso claro sobre os municípios incluídos na soma
+- Navegação por **abas reais de aplicativo** (`Painel`, `Sintomas`, `Prevenção`, `Malária` e `Perguntas`) com acessibilidade completa por teclado
+- Escolha de estado e busca de município da Amazônia Legal, com gráfico semanal de casos e visão **Estado inteiro**
 - Resumo automático em uma frase (subindo, estável ou caindo) e nível de alerta (1 a 4)
-- Orientações práticas que mudam conforme o alerta e lista de sinais de alarme
-- Guia rápido sobre malária e seção "Mito ou verdade?"
+- **Leitura em áudio (`pt-BR`)** do resumo e das orientações (funciona até offline)
+- **Compartilhamento no WhatsApp**, download de **imagem pronta do alerta** (PNG) e atalho para **UBS / UPA mais próxima**
+- **Triagem educativa interativa** (Dengue × Malária) 100% anônima e offline
+- **Checklist semanal "10 Minutos Contra a Dengue"** salvo no aparelho + **Quiz interativo "Mito ou verdade?"**
+- **Atualização automática semanal** via GitHub Actions direto das APIs oficiais do InfoDengue e IBGE
 - Funciona sem internet (service worker) e pode ser instalado no celular como aplicativo
 
 ## Tecnologias

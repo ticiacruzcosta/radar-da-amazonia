@@ -10,7 +10,10 @@ let municipioAtual = 'Porto Velho';
 let modoEstadoInteiro = false;
 let municipiosDoEstado = [];
 let tentarNovamenteFn = null;
+let ultimoPainel = null;
+let botaoAudioAtivo = null;
 const cacheEstados = {};
+const ABAS_VALIDAS = ['painel', 'sintomas', 'prevencao', 'malaria', 'perguntas'];
 
 const $ = (id) => document.getElementById(id);
 function preencherLista(el, itens) {
@@ -260,7 +263,7 @@ async function carregarEstado(uf, municipioPreferido) {
   const selEstado = $('estado');
   const campoMuni = $('municipio');
   const datalist = $('lista-municipios');
-  const painel = $('painel');
+  const painel = $('painel-secao') || $('aba-painel');
   const infoEstado = indiceEstados.estados.find((est) => est.sigla === uf);
   const nomeEstado = infoEstado ? infoEstado.nome : uf;
 
@@ -415,6 +418,20 @@ function renderizarPainel({ rotuloMini, titulo, subtitulo, nivel, rotuloNivel, s
   preencherLista($('o-acoes'), o.acoes.slice(0, 3));
   preencherLista($('o-sinais'), orient.sinais_de_alarme.slice(0, 4));
   atualizarBotaoEstadoInteiro();
+
+  ultimoPainel = {
+    rotulo: rotuloMini,
+    nivel,
+    rotuloNivel,
+    variacao: v,
+    frase: frase(v),
+    casosUltima: casRec.length ? casRec[casRec.length - 1] : 0,
+    semanaUltima: semRec.length ? semRec[semRec.length - 1] : '',
+    acoes: o.acoes.slice(0, 3),
+    atualizado: ($('atualizado').textContent || '').trim(),
+  };
+  atualizarLinksUBS();
+  pararAudio();
 }
 
 function mostrar(uf, nome) {
@@ -465,11 +482,505 @@ function mostrarEstadoInteiro(uf) {
   anunciar('Exibindo visão Estado inteiro de ' + nomeEstado + ', somando ' + plural + ' no painel.');
 }
 
+// ==================== ABAS REAIS (SPA ACESSÍVEL) ====================
+function ativarAba(nome, atualizarHash) {
+  const aba = ABAS_VALIDAS.includes(nome) ? nome : 'painel';
+  pararAudio();
+
+  document.querySelectorAll('.aba-btn').forEach((btn) => {
+    const ativa = btn.dataset.aba === aba;
+    btn.setAttribute('aria-selected', ativa ? 'true' : 'false');
+    btn.tabIndex = ativa ? 0 : -1;
+  });
+
+  document.querySelectorAll('.aba-conteudo').forEach((sec) => {
+    sec.hidden = sec.id !== 'aba-' + aba;
+  });
+
+  if (atualizarHash && window.location.hash !== '#' + aba) {
+    history.pushState(null, '', '#' + aba);
+  }
+
+  if (aba === 'painel' && typeof grafico !== 'undefined' && grafico) {
+    requestAnimationFrame(() => grafico.resize());
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  const btnAtivo = document.querySelector('.aba-btn[data-aba="' + aba + '"]');
+  if (btnAtivo) anunciar('Aba ' + btnAtivo.textContent + ' aberta.');
+}
+
+function configurarAbas() {
+  const botoes = [...document.querySelectorAll('.aba-btn')];
+  botoes.forEach((btn, i) => {
+    btn.addEventListener('click', () => ativarAba(btn.dataset.aba, true));
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        const prox = botoes[(i + 1) % botoes.length];
+        prox.focus();
+        ativarAba(prox.dataset.aba, true);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const ant = botoes[(i - 1 + botoes.length) % botoes.length];
+        ant.focus();
+        ativarAba(ant.dataset.aba, true);
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-ir-aba]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      ativarAba(el.dataset.irAba, true);
+    });
+  });
+
+  window.addEventListener('hashchange', () => {
+    const hash = window.location.hash.replace('#', '');
+    if (ABAS_VALIDAS.includes(hash)) ativarAba(hash, false);
+  });
+
+  const inicial = window.location.hash.replace('#', '');
+  if (ABAS_VALIDAS.includes(inicial) && inicial !== 'painel') {
+    ativarAba(inicial, false);
+  }
+}
+
+// ==================== ÁUDIO OFFLINE (WEB SPEECH API) ====================
+function pararAudio() {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  if (botaoAudioAtivo) {
+    botaoAudioAtivo.setAttribute('aria-pressed', 'false');
+    const txt = botaoAudioAtivo.querySelector('#btn-ouvir-txt');
+    if (txt) txt.textContent = 'Ouvir resumo';
+    else if (botaoAudioAtivo.id === 'btn-ouvir-triagem') botaoAudioAtivo.textContent = '🔊 Ouvir orientação';
+    botaoAudioAtivo = null;
+  }
+}
+
+function falarTexto(texto, btn, textoFalando) {
+  if (!('speechSynthesis' in window)) {
+    anunciar('Seu navegador não suporta leitura em áudio.');
+    return;
+  }
+  const jaEstavaNeste = botaoAudioAtivo === btn;
+  pararAudio();
+  if (jaEstavaNeste) return;
+
+  const fala = new SpeechSynthesisUtterance(texto);
+  fala.lang = 'pt-BR';
+  fala.rate = 0.98;
+  const vozes = window.speechSynthesis.getVoices();
+  const vozPt = vozes.find((v) => v.lang && v.lang.toLowerCase().startsWith('pt-br')) ||
+                vozes.find((v) => v.lang && v.lang.toLowerCase().startsWith('pt'));
+  if (vozPt) fala.voice = vozPt;
+
+  botaoAudioAtivo = btn;
+  btn.setAttribute('aria-pressed', 'true');
+  const spanTxt = btn.querySelector('#btn-ouvir-txt');
+  if (spanTxt) spanTxt.textContent = textoFalando;
+  else btn.textContent = '⏹ ' + textoFalando;
+
+  fala.onend = () => pararAudio();
+  fala.onerror = () => pararAudio();
+  window.speechSynthesis.speak(fala);
+}
+
+// ==================== LINKS UBS/UPA, WHATSAPP E CARD PNG ====================
+function atualizarLinksUBS() {
+  const local = modoEstadoInteiro ? estadoAtual : (municipioAtual + ' ' + estadoAtual);
+  const url = 'https://www.google.com/maps/search/' + encodeURIComponent('UBS ou UPA em ' + local);
+  ['btn-ubs-painel', 'btn-ubs-triagem', 'btn-ubs-malaria'].forEach((id) => {
+    const el = $(id);
+    if (el) el.href = url;
+  });
+}
+
+function compartilharWhatsApp() {
+  if (!ultimoPainel) return;
+  const varTxt = ultimoPainel.variacao === null
+    ? ultimoPainel.frase
+    : (ultimoPainel.variacao > 0 ? '+' : '') + ultimoPainel.variacao + '% (' + ultimoPainel.frase.toLowerCase() + ')';
+  const acoesTxt = ultimoPainel.acoes.slice(0, 2).map((a) => '• ' + a).join('\n');
+  const link = window.location.origin && window.location.origin !== 'null'
+    ? window.location.origin + window.location.pathname
+    : 'https://ticiacruzcosta.github.io/radar-da-amazonia/';
+  const msg =
+    '🌿 *Radar da Amazônia — Alerta de Dengue*\n' +
+    '📍 *Local:* ' + ultimoPainel.rotulo + '\n' +
+    '🚨 *Situação:* ' + ultimoPainel.rotuloNivel + '\n' +
+    '📈 *Tendência (últimas 3 sem.):* ' + varTxt + '\n\n' +
+    '*O que fazer agora:*\n' + acoesTxt + '\n\n' +
+    'Veja o painel completo (funciona até sem internet):\n' + link;
+
+  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+}
+
+function quebrarLinhasCanvas(ctx, texto, maxLargura) {
+  const palavras = texto.split(' ');
+  const linhas = [];
+  let atual = '';
+  palavras.forEach((p) => {
+    const teste = atual ? atual + ' ' + p : p;
+    if (ctx.measureText(teste).width > maxLargura && atual) {
+      linhas.push(atual);
+      atual = p;
+    } else {
+      atual = teste;
+    }
+  });
+  if (atual) linhas.push(atual);
+  return linhas;
+}
+
+function baixarCardAlerta() {
+  if (!ultimoPainel) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1080;
+  const ctx = canvas.getContext('2d');
+  const cor = CORES[ultimoPainel.nivel] || CORES[1];
+
+  // Fundo papel amazônico
+  ctx.fillStyle = '#F3EFE6';
+  ctx.fillRect(0, 0, 1080, 1080);
+
+  // Faixa superior
+  ctx.fillStyle = '#4B6439';
+  ctx.fillRect(0, 0, 1080, 150);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '800 44px system-ui, -apple-system, "Segoe UI", sans-serif';
+  ctx.fillText('Radar da Amazônia', 70, 88);
+  ctx.font = '500 24px system-ui, -apple-system, "Segoe UI", sans-serif';
+  ctx.fillStyle = '#E2EAD6';
+  ctx.fillText('Boletim comunitário de dengue · Amazônia Legal', 70, 126);
+
+  // Cartão central
+  ctx.fillStyle = '#FCFBF7';
+  ctx.fillRect(60, 195, 960, 760);
+  ctx.strokeStyle = 'rgba(38,51,32,0.14)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(60, 195, 960, 760);
+
+  // Barra lateral do nível
+  ctx.fillStyle = cor;
+  ctx.fillRect(60, 195, 18, 760);
+
+  // Local
+  ctx.fillStyle = '#263320';
+  ctx.font = '800 50px system-ui, -apple-system, "Segoe UI", sans-serif';
+  ctx.fillText(ultimoPainel.rotulo, 115, 285);
+
+  // Pílula de nível
+  ctx.fillStyle = cor;
+  ctx.fillRect(115, 315, 380, 62);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 28px system-ui, -apple-system, "Segoe UI", sans-serif';
+  ctx.fillText(ultimoPainel.rotuloNivel.toUpperCase(), 140, 356);
+
+  // Tendência
+  const varTxt = ultimoPainel.variacao === null
+    ? ultimoPainel.frase
+    : (ultimoPainel.variacao > 0 ? '+' : '') + ultimoPainel.variacao + '% nas últimas 3 semanas — ' + ultimoPainel.frase;
+  ctx.fillStyle = '#55624C';
+  ctx.font = '600 30px system-ui, -apple-system, "Segoe UI", sans-serif';
+  let y = 445;
+  quebrarLinhasCanvas(ctx, varTxt, 860).forEach((linha) => {
+    ctx.fillText(linha, 115, y);
+    y += 42;
+  });
+
+  // Ações práticas
+  y += 28;
+  ctx.fillStyle = '#263320';
+  ctx.font = '800 32px system-ui, -apple-system, "Segoe UI", sans-serif';
+  ctx.fillText('O que fazer agora:', 115, y);
+  y += 48;
+
+  ctx.font = '500 28px system-ui, -apple-system, "Segoe UI", sans-serif';
+  ctx.fillStyle = '#263320';
+  ultimoPainel.acoes.slice(0, 3).forEach((acao) => {
+    quebrarLinhasCanvas(ctx, '• ' + acao, 850).forEach((linha) => {
+      ctx.fillText(linha, 115, y);
+      y += 38;
+    });
+    y += 14;
+  });
+
+  // Rodapé
+  ctx.fillStyle = '#55624C';
+  ctx.font = '500 22px system-ui, -apple-system, "Segoe UI", sans-serif';
+  ctx.fillText((ultimoPainel.atualizado || 'Dados públicos InfoDengue') + ' · Não substitui profissional de saúde.', 70, 1020);
+
+  const link = document.createElement('a');
+  const slug = normalizar(ultimoPainel.rotulo).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  link.download = 'radar-amazonia-' + (slug || 'alerta') + '.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  anunciar('Imagem do alerta baixada com sucesso.');
+}
+
+function configurarAcoesPainel() {
+  const btnOuvir = $('btn-ouvir');
+  if (btnOuvir) {
+    if (!('speechSynthesis' in window)) {
+      btnOuvir.hidden = true;
+    } else {
+      btnOuvir.addEventListener('click', () => {
+        if (!ultimoPainel) return;
+        const varTxt = ultimoPainel.variacao === null
+          ? ultimoPainel.frase
+          : ultimoPainel.frase + ', com variação de ' + ultimoPainel.variacao + ' por cento nas últimas 3 semanas.';
+        const texto =
+          'Resumo do Radar da Amazônia para ' + ultimoPainel.rotulo + '. ' +
+          'Situação atual: ' + ultimoPainel.rotuloNivel + '. ' +
+          varTxt + ' ' +
+          'O que fazer agora: ' + ultimoPainel.acoes.join(' ');
+        falarTexto(texto, btnOuvir, 'Parar áudio');
+      });
+    }
+  }
+
+  const btnWhats = $('btn-whatsapp');
+  if (btnWhats) btnWhats.addEventListener('click', compartilharWhatsApp);
+
+  const btnCard = $('btn-baixar-card');
+  if (btnCard) btnCard.addEventListener('click', baixarCardAlerta);
+}
+
+// ==================== TRIAGEM EDUCATIVA (ABA SINTOMAS) ====================
+function configurarTriagem() {
+  const respostas = {};
+  const botoes = document.querySelectorAll('.btn-triagem');
+  const resBox = $('triagem-resultado');
+
+  botoes.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const perg = btn.dataset.perg;
+      respostas[perg] = btn.dataset.val;
+      document.querySelectorAll('.btn-triagem[data-perg="' + perg + '"]').forEach((b) => {
+        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      });
+    });
+  });
+
+  const limpar = () => {
+    Object.keys(respostas).forEach((k) => delete respostas[k]);
+    botoes.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    resBox.hidden = true;
+    pararAudio();
+  };
+
+  $('btn-limpar-triagem').addEventListener('click', limpar);
+  $('btn-refazer-triagem').addEventListener('click', () => {
+    limpar();
+    $('triagem-perguntas').scrollIntoView({ behavior: 'smooth' });
+  });
+
+  $('btn-ver-resultado').addEventListener('click', () => {
+    const obrigatorias = ['alarme', 'febre', 'calafrios', 'mata', 'dorCorpo'];
+    const faltam = obrigatorias.filter((k) => !respostas[k]);
+    if (faltam.length > 0) {
+      anunciar('Responda todas as 5 perguntas para ver a orientação.');
+      resBox.hidden = false;
+      resBox.dataset.urgencia = '2';
+      $('triagem-selo').textContent = 'Faltam respostas';
+      $('triagem-selo').dataset.nivel = '2';
+      $('triagem-titulo').textContent = 'Responda todas as 5 perguntas acima';
+      $('triagem-texto').textContent = 'Faltam ' + faltam.length + ' pergunta(s) para gerarmos uma orientação mais segura.';
+      preencherLista($('triagem-passos'), ['Marque "Sim" ou "Não" em cada item acima e clique novamente em "Ver orientação".']);
+      return;
+    }
+
+    let urgencia = 1;
+    let selo = 'Sem sinais no momento';
+    let titulo = 'Sem sintomas suspeitos relatados';
+    let texto = 'Pelas respostas, não há sinais imediatos de dengue ou malária agora. Aproveite para reforçar a prevenção em casa.';
+    let passos = [
+      'Faça o checklist semanal de 10 minutos na aba Prevenção.',
+      'Use repelente e evite água parada no quintal.',
+      'Se surgir febre ou mal-estar nos próximos dias, procure uma UBS.'
+    ];
+
+    if (respostas.alarme === 'sim') {
+      urgencia = 4;
+      selo = 'Urgência imediata';
+      titulo = 'Procure uma UPA ou pronto-socorro AGORA';
+      texto = 'Você marcou presença de sinais de alarme. Esses sintomas exigem avaliação médica imediata e não devem esperar.';
+      passos = [
+        'Vá agora mesmo à UPA, hospital ou pronto-socorro mais próximo (ou ligue 192 – SAMU).',
+        'Não tome aspirina, ibuprofeno ou outros anti-inflamatórios por conta própria.',
+        'Se conseguir beber líquidos sem vomitar, mantenha hidratação no caminho.'
+      ];
+    } else if (respostas.febre === 'sim' && (respostas.calafrios === 'sim' || respostas.mata === 'sim')) {
+      urgencia = 3;
+      selo = 'Atenção: investigar malária e dengue';
+      titulo = 'Procure uma UBS hoje e peça teste de malária';
+      texto = 'Febre com calafrios/suor ou após contato com mata, rio, zona rural ou garimpo na Amazônia pede investigação rápida de malária (e também dengue).';
+      passos = [
+        'Procure a UBS ou posto de malária ainda hoje: o teste rápido e a gota espessa são gratuitos no SUS.',
+        'Conte ao profissional de saúde sobre áreas de mata, rio ou viagem recente.',
+        'Não se automedique antes do exame e beba bastante líquido.'
+      ];
+    } else if (respostas.febre === 'sim' && respostas.dorCorpo === 'sim') {
+      urgencia = 2;
+      selo = 'Atenção: suspeita de dengue';
+      titulo = 'Procure uma UBS para avaliação de dengue';
+      texto = 'Febre acompanhada de dor atrás dos olhos, dor no corpo ou manchas vermelhas são sinais frequentes de dengue.';
+      passos = [
+        'Procure uma UBS para avaliação clínica e orientação de hidratação.',
+        'Beba bastante água, soro caseiro ou sucos naturais e faça repouso.',
+        'Evite aspirina e anti-inflamatórios (como ibuprofeno ou diclofenaco) sem receita médica.',
+        'Volte imediatamente à UPA se surgir dor forte na barriga, vômitos contínuos ou sangramento.'
+      ];
+    } else if (respostas.febre === 'sim' || respostas.dorCorpo === 'sim') {
+      urgencia = 2;
+      selo = 'Atenção: observar e avaliar';
+      titulo = 'Procure uma UBS para avaliação';
+      texto = 'Febre ou dores no corpo podem ter várias causas. Uma avaliação na UBS ajuda a identificar cedo dengue, malária ou outras infecções.';
+      passos = [
+        'Agende ou procure atendimento na UBS mais próxima.',
+        'Mantenha boa hidratação e repouso.',
+        'Fique atento aos sinais de alarme (dor forte na barriga, vômitos, tontura ou sangramento).'
+      ];
+    }
+
+    resBox.hidden = false;
+    resBox.dataset.urgencia = String(urgencia);
+    $('triagem-selo').textContent = selo;
+    $('triagem-selo').dataset.nivel = String(urgencia);
+    $('triagem-titulo').textContent = titulo;
+    $('triagem-texto').textContent = texto;
+    preencherLista($('triagem-passos'), passos);
+    resBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    anunciar('Orientação gerada: ' + titulo);
+  });
+
+  const btnOuvirTriagem = $('btn-ouvir-triagem');
+  if (btnOuvirTriagem) {
+    if (!('speechSynthesis' in window)) {
+      btnOuvirTriagem.hidden = true;
+    } else {
+      btnOuvirTriagem.addEventListener('click', () => {
+        const itens = [...$('triagem-passos').querySelectorAll('li')].map((li) => li.textContent).join(' ');
+        const msg = $('triagem-titulo').textContent + '. ' + $('triagem-texto').textContent + ' ' + itens;
+        falarTexto(msg, btnOuvirTriagem, 'Parar áudio');
+      });
+    }
+  }
+}
+
+// ==================== CHECKLIST SEMANAL (ABA PREVENÇÃO) ====================
+function configurarChecklist() {
+  const CHAVE = 'radar_checklist_v1';
+  const checks = [...document.querySelectorAll('#checklist-lista input[type="checkbox"]')];
+  if (!checks.length) return;
+
+  const atualizarUI = () => {
+    const marcados = checks.filter((c) => c.checked).length;
+    const total = checks.length;
+    const pct = Math.round((marcados / total) * 100);
+    $('checklist-status').textContent = marcados + ' de ' + total + ' itens concluídos esta semana (' + pct + '%).';
+    $('checklist-fill').style.width = pct + '%';
+    $('checklist-barra').setAttribute('aria-valuenow', String(marcados));
+
+    const gabi = $('checklist-gabi');
+    if (marcados === 0) {
+      gabi.textContent = 'Vamos começar! Marque cada item depois de conferir em casa.';
+    } else if (marcados < total) {
+      gabi.textContent = 'Muito bem! Faltam só ' + (total - marcados) + ' item(ns) para deixar sua casa protegida esta semana.';
+    } else {
+      gabi.textContent = 'Parabéns! Casa protegida esta semana! O Gabi e sua comunidade agradecem.';
+    }
+  };
+
+  try {
+    const salvo = JSON.parse(localStorage.getItem(CHAVE) || '{}');
+    checks.forEach((c) => {
+      c.checked = Boolean(salvo[c.dataset.check]);
+    });
+  } catch (e) {}
+
+  checks.forEach((c) => {
+    c.addEventListener('change', () => {
+      const estado = {};
+      checks.forEach((item) => { estado[item.dataset.check] = item.checked; });
+      try { localStorage.setItem(CHAVE, JSON.stringify(estado)); } catch (e) {}
+      atualizarUI();
+    });
+  });
+
+  $('btn-limpar-checklist').addEventListener('click', () => {
+    checks.forEach((c) => { c.checked = false; });
+    try { localStorage.removeItem(CHAVE); } catch (e) {}
+    atualizarUI();
+    anunciar('Checklist semanal reiniciado.');
+  });
+
+  atualizarUI();
+}
+
+// ==================== QUIZ MITO OU VERDADE (ABA PERGUNTAS) ====================
+function configurarQuiz() {
+  const cards = [...document.querySelectorAll('.quiz-card')];
+  if (!cards.length) return;
+
+  const atualizarPlacar = () => {
+    const resp = cards.filter((c) => c.dataset.respondido === '1').length;
+    const certos = cards.filter((c) => c.classList.contains('acertou')).length;
+    $('quiz-placar').textContent = 'Respondidas: ' + resp + ' de ' + cards.length + ' · Acertos: ' + certos;
+  };
+
+  cards.forEach((card) => {
+    const correta = card.dataset.resposta;
+    const botoes = [...card.querySelectorAll('.btn-quiz')];
+    const fb = card.querySelector('.quiz-feedback');
+    const st = card.querySelector('.quiz-status');
+
+    botoes.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (card.dataset.respondido === '1') return;
+        card.dataset.respondido = '1';
+        const acertou = btn.dataset.escolha === correta;
+        card.classList.add(acertou ? 'acertou' : 'errou');
+        btn.classList.add(acertou ? 'escolhido-certo' : 'escolhido-errado');
+        botoes.forEach((b) => { b.disabled = true; });
+        st.textContent = acertou ? 'Você acertou!' : 'Quase lá! Veja a explicação:';
+        fb.hidden = false;
+        atualizarPlacar();
+        anunciar(st.textContent);
+      });
+    });
+  });
+
+  $('btn-reiniciar-quiz').addEventListener('click', () => {
+    cards.forEach((card) => {
+      delete card.dataset.respondido;
+      card.classList.remove('acertou', 'errou');
+      card.querySelectorAll('.btn-quiz').forEach((b) => {
+        b.disabled = false;
+        b.classList.remove('escolhido-certo', 'escolhido-errado');
+      });
+      card.querySelector('.quiz-feedback').hidden = true;
+    });
+    atualizarPlacar();
+    anunciar('Quiz reiniciado.');
+  });
+
+  atualizarPlacar();
+}
+
 function atualizarOnline() { $('offline').hidden = navigator.onLine; }
 window.addEventListener('online', atualizarOnline);
 window.addEventListener('offline', atualizarOnline);
 atualizarOnline();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+configurarAbas();
 configurarEventos();
+configurarAcoesPainel();
+configurarTriagem();
+configurarChecklist();
+configurarQuiz();
 carregar();
