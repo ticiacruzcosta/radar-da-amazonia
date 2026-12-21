@@ -484,7 +484,8 @@ function mostrarEstadoInteiro(uf) {
 
 // ==================== ABAS REAIS (SPA ACESSÍVEL) ====================
 function ativarAba(nome, atualizarHash) {
-  const aba = ABAS_VALIDAS.includes(nome) ? nome : 'painel';
+  const normalizado = nome === 'guia' ? 'malaria' : nome;
+  const aba = ABAS_VALIDAS.includes(normalizado) ? normalizado : 'painel';
   pararAudio();
 
   document.querySelectorAll('.aba-btn').forEach((btn) => {

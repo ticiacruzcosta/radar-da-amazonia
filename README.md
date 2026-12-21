@@ -20,7 +20,7 @@ O painel cobre os **9 estados da Amazônia Legal**, com **41 municípios** (toda
 - **Tocantins (TO):** Araguaína, Gurupi, Palmas, Paraíso do Tocantins e Porto Nacional
 
 ## Funcionalidades
-- Navegação por **abas reais de aplicativo** (`Painel`, `Sintomas`, `Prevenção`, `Dengue e Malária` e `Perguntas`) com acessibilidade completa por teclado
+- Navegação por **abas reais de aplicativo** (`Painel`, `Sintomas`, `Prevenção`, `Guia` e `Perguntas`) com acessibilidade completa por teclado
 - Escolha de estado e busca de município da Amazônia Legal, com gráfico semanal de casos e visão **Estado inteiro**
 - Resumo automático em uma frase (subindo, estável ou caindo) e nível de alerta (1 a 4)
 - **Leitura em áudio (`pt-BR`)** do resumo e das orientações (funciona até offline)
