@@ -16,8 +16,13 @@ let atualizarDropdownEstadoFn = null;
 let ultimoPainel = null;
 let botaoAudioAtivo = null;
 let timerAvisoBusca = null;
+let periodoAtual = 8;
+let modoGrafico = 'casos';
+let metricaCidades = 'casos';
+let camadaMapa = 'alerta';
 const cacheEstados = {};
 const niveisMapa = {};
+const resumoMapa = {};
 const ABAS_VALIDAS = ['painel', 'sintomas', 'prevencao', 'malaria', 'perguntas'];
 const CHAVE_LOCAL = 'radar_local_v1';
 const CHAVE_FONTE = 'radar_fonte_v1';
@@ -179,6 +184,51 @@ function configurarEventos() {
   $('btn-tentar').addEventListener('click', () => {
     if (typeof tentarNovamenteFn === 'function') tentarNovamenteFn();
   });
+
+  document.querySelectorAll('[data-periodo]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const novo = Number(btn.dataset.periodo);
+      if (!novo || novo === periodoAtual) return;
+      periodoAtual = novo;
+      document.querySelectorAll('[data-periodo]').forEach((b) => {
+        b.setAttribute('aria-pressed', Number(b.dataset.periodo) === periodoAtual ? 'true' : 'false');
+      });
+      reexibirPainelAtual();
+    });
+  });
+
+  document.querySelectorAll('[data-modo]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const novo = btn.dataset.modo;
+      if (!novo || novo === modoGrafico || btn.disabled) return;
+      modoGrafico = novo;
+      atualizarBotoesModo();
+      reexibirPainelAtual();
+    });
+  });
+
+  document.querySelectorAll('[data-metrica]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const novo = btn.dataset.metrica;
+      if (!novo || novo === metricaCidades) return;
+      metricaCidades = novo;
+      document.querySelectorAll('[data-metrica]').forEach((b) => {
+        b.setAttribute('aria-pressed', b.dataset.metrica === metricaCidades ? 'true' : 'false');
+      });
+      renderizarComparacaoEstado(estadoAtual);
+    });
+  });
+}
+
+function atualizarBotoesModo() {
+  document.querySelectorAll('[data-modo]').forEach((b) => {
+    b.setAttribute('aria-pressed', b.dataset.modo === modoGrafico ? 'true' : 'false');
+  });
+}
+
+function reexibirPainelAtual() {
+  if (modoEstadoInteiro) mostrarEstadoInteiro(estadoAtual);
+  else mostrar(estadoAtual, municipioAtual);
 }
 
 async function carregar() {
@@ -403,16 +453,46 @@ function chaveSemana(se) {
   return m ? Number(m[2]) * 100 + Number(m[1]) : 0;
 }
 
+function mediaValida(arr) {
+  const vals = (arr || []).filter((x) => typeof x === 'number' && Number.isFinite(x));
+  return vals.length ? vals.reduce((s, x) => s + x, 0) / vals.length : null;
+}
+
+function ultimoValido(arr) {
+  if (!Array.isArray(arr)) return null;
+  for (let i = arr.length - 1; i >= 0; i--) {
+    if (typeof arr[i] === 'number' && Number.isFinite(arr[i])) return arr[i];
+  }
+  return null;
+}
+
 // Soma os casos reais de todos os municípios disponíveis do estado por semana.
 function somarEstado(dadosEstado) {
   const nomes = Object.keys(dadosEstado.municipios || {}).sort(ordenarPt);
   const somaPorSemana = {};
+  const nivelPorSemana = {};
+  const tempAcum = {};
+  const umidAcum = {};
+  const rtAcum = {};
   let maiorNivel = 1;
+  let populacaoTotal = 0;
 
   nomes.forEach((nome) => {
     const m = dadosEstado.municipios[nome];
+    if (typeof m.populacao === 'number' && m.populacao > 0) populacaoTotal += m.populacao;
     m.semanas.forEach((se, i) => {
       somaPorSemana[se] = (somaPorSemana[se] || 0) + (Number(m.casos[i]) || 0);
+      const nv = (m.nivel && m.nivel[i]) || 1;
+      nivelPorSemana[se] = Math.max(nivelPorSemana[se] || 1, nv);
+      if (Array.isArray(m.temp) && typeof m.temp[i] === 'number') {
+        (tempAcum[se] = tempAcum[se] || []).push(m.temp[i]);
+      }
+      if (Array.isArray(m.umid) && typeof m.umid[i] === 'number') {
+        (umidAcum[se] = umidAcum[se] || []).push(m.umid[i]);
+      }
+      if (Array.isArray(m.rt) && typeof m.rt[i] === 'number') {
+        (rtAcum[se] = rtAcum[se] || []).push(m.rt[i]);
+      }
     });
     const ultimoNivel = m.nivel[m.nivel.length - 1] || 1;
     if (ultimoNivel > maiorNivel) maiorNivel = ultimoNivel;
@@ -420,7 +500,24 @@ function somarEstado(dadosEstado) {
 
   const semanas = Object.keys(somaPorSemana).sort((a, b) => chaveSemana(a) - chaveSemana(b));
   const casos = semanas.map((se) => somaPorSemana[se]);
-  return { semanas, casos, maiorNivel, nomes };
+  const niveis = semanas.map((se) => nivelPorSemana[se] || 1);
+  const temp = semanas.map((se) => {
+    const med = mediaValida(tempAcum[se]);
+    return med === null ? null : Number(med.toFixed(1));
+  });
+  const umid = semanas.map((se) => {
+    const med = mediaValida(umidAcum[se]);
+    return med === null ? null : Number(med.toFixed(1));
+  });
+  const rt = semanas.map((se) => {
+    const med = mediaValida(rtAcum[se]);
+    return med === null ? null : Number(med.toFixed(2));
+  });
+  const incidencia = semanas.map((se, i) =>
+    populacaoTotal > 0 ? Number(((casos[i] / populacaoTotal) * 100000).toFixed(1)) : null
+  );
+
+  return { semanas, casos, niveis, temp, umid, rt, incidencia, populacao: populacaoTotal, maiorNivel, nomes };
 }
 
 // Compara as últimas 3 semanas com as 3 anteriores. Retorna variação em % (ou null).
@@ -438,7 +535,7 @@ function frase(v) {
   return 'Os casos estão estáveis';
 }
 
-function renderizarPainel({ rotuloMini, titulo, subtitulo, nivel, rotuloNivel, semanas, casos, avisoEscopo }) {
+function renderizarPainel({ rotuloMini, titulo, subtitulo, nivel, rotuloNivel, semanas, casos, niveis, temp, umid, rt, incidencia, avisoEscopo }) {
   const cor = corDoNivel(nivel);
   const v = variacao(casos);
   document.documentElement.style.setProperty('--cor-nivel', cor);
@@ -461,24 +558,96 @@ function renderizarPainel({ rotuloMini, titulo, subtitulo, nivel, rotuloNivel, s
     elAviso.hidden = true;
   }
 
-  const semRec = semanas.slice(-8);
-  const casRec = casos.slice(-8);
+  const qtd = Math.min(periodoAtual, semanas.length);
+  const semRec = semanas.slice(-qtd);
+  const casRec = casos.slice(-qtd);
+  const nivRec = (niveis && niveis.length ? niveis : semanas.map(() => nivel)).slice(-qtd);
+  const tempRec = Array.isArray(temp) ? temp.slice(-qtd) : [];
+  const umidRec = Array.isArray(umid) ? umid.slice(-qtd) : [];
+  const rtRec = Array.isArray(rt) ? rt.slice(-qtd) : [];
+  const incRec = Array.isArray(incidencia) ? incidencia.slice(-qtd) : [];
+
+  const temClima = tempRec.some((x) => typeof x === 'number' && Number.isFinite(x));
+  const temRt = rtRec.some((x) => typeof x === 'number' && Number.isFinite(x));
+  const btnClima = document.querySelector('[data-modo="clima"]');
+  const btnRt = document.querySelector('[data-modo="rt"]');
+  if (btnClima) btnClima.disabled = !temClima;
+  if (btnRt) btnRt.disabled = !temRt;
+  if ((modoGrafico === 'clima' && !temClima) || (modoGrafico === 'rt' && !temRt)) {
+    modoGrafico = 'casos';
+  }
+  atualizarBotoesModo();
+
   const ultCasos = casRec.length ? casRec[casRec.length - 1] : 0;
   const totalPeriodo = casRec.reduce((s, x) => s + x, 0);
+  const mediaPeriodo = casRec.length ? (totalPeriodo / casRec.length) : 0;
 
+  const elTituloGraf = $('grafico-titulo');
   const elLinha = $('stat-resumo-linha');
-  if (elLinha) {
-    elLinha.textContent = ultCasos + (ultCasos === 1 ? ' caso' : ' casos') + ' na última semana · Total (' + casRec.length + ' sem.): ' + totalPeriodo;
-  }
   const elVar = $('stat-var');
-  if (elVar) {
-    if (v === null) elVar.textContent = 'Poucos casos recentes';
-    else if (v > 0) elVar.textContent = '↑ +' + v + '% (3 sem.)';
-    else if (v < 0) elVar.textContent = '↓ ' + Math.abs(v) + '% (3 sem.)';
-    else elVar.textContent = 'Estável (3 sem.)';
+  const elNota = $('grafico-nota');
+
+  if (modoGrafico === 'clima') {
+    const medT = mediaValida(tempRec);
+    const medU = mediaValida(umidRec);
+    if (elTituloGraf) elTituloGraf.textContent = 'Clima × Casos por semana';
+    if (elLinha) {
+      elLinha.textContent =
+        'Temp. média: ' + (medT !== null ? medT.toFixed(1).replace('.', ',') + ' °C' : '—') +
+        (medU !== null ? ' · Umidade média: ' + Math.round(medU) + '%' : '');
+    }
+    if (elVar) {
+      elVar.textContent = medT !== null && medT >= 26 ? 'Clima favorável ao Aedes' : 'Clima moderado';
+    }
+    if (elNota) {
+      elNota.textContent = 'Barras mostram os casos; linha laranja mostra a temperatura média semanal (InfoDengue). Calor acima de 26 °C acelera o ciclo do mosquito.';
+      elNota.hidden = false;
+    }
+  } else if (modoGrafico === 'rt') {
+    const rtUlt = ultimoValido(rtRec);
+    if (elTituloGraf) elTituloGraf.textContent = 'Ritmo de transmissão (Rt)';
+    if (elLinha) {
+      elLinha.textContent = rtUlt !== null
+        ? 'Rt mais recente: ' + rtUlt.toFixed(2).replace('.', ',') + ' · Limiar de aceleração: 1,00'
+        : 'Dados de ritmo (Rt) indisponíveis.';
+    }
+    if (elVar) {
+      elVar.textContent = rtUlt === null ? '' : (rtUlt >= 1 ? 'Acima de 1,0 (atenção)' : 'Abaixo de 1,0 (recuando)');
+    }
+    if (elNota) {
+      elNota.textContent = 'Quando o Rt fica acima de 1,0, os casos tendem a crescer; abaixo de 1,0, a transmissão está desacelerando.';
+      elNota.hidden = false;
+    }
+  } else {
+    if (elTituloGraf) elTituloGraf.textContent = 'Casos por semana';
+    if (elLinha) {
+      elLinha.textContent =
+        ultCasos + (ultCasos === 1 ? ' caso' : ' casos') + ' na última sem. · Média (' + casRec.length + ' sem.): ' +
+        mediaPeriodo.toFixed(1).replace('.', ',') + ' · Total: ' + totalPeriodo;
+    }
+    if (elVar) {
+      if (v === null) elVar.textContent = 'Poucos casos recentes';
+      else if (v > 0) elVar.textContent = '↑ +' + v + '% (3 sem.)';
+      else if (v < 0) elVar.textContent = '↓ ' + Math.abs(v) + '% (3 sem.)';
+      else elVar.textContent = 'Estável (3 sem.)';
+    }
+    if (elNota) {
+      elNota.textContent = 'Cada barra usa a cor do alerta oficial daquela semana; a linha tracejada marca a média do período.';
+      elNota.hidden = false;
+    }
   }
 
-  desenharGrafico(semRec, casRec, cor);
+  desenharGrafico({
+    semanas: semRec,
+    casos: casRec,
+    niveis: nivRec,
+    temp: tempRec,
+    umid: umidRec,
+    rt: rtRec,
+    incidencia: incRec,
+    cor,
+    modo: modoGrafico,
+  });
   renderizarComparacaoEstado(estadoAtual);
 
   // Descrição textual acessível do gráfico para leitores de tela
@@ -488,11 +657,11 @@ function renderizarPainel({ rotuloMini, titulo, subtitulo, nivel, rotuloNivel, s
     const tendenciaTxt = v === null ? 'sem tendência definida' : (v > 0 ? '+' : '') + v + '% (' + frase(v).toLowerCase() + ')';
     const serieTxt = semRec.map((s, i) => s + ': ' + casRec[i] + ' casos').join('; ');
     const resumoGrafico =
-      'Gráfico de casos semanais de dengue em ' + rotuloMini + '. ' +
+      'Gráfico (' + modoGrafico + ') de dengue em ' + rotuloMini + '. ' +
       rotuloNivel + '. Tendência: ' + tendenciaTxt + '. ' +
       'Valores das últimas ' + semRec.length + ' semanas: ' + serieTxt + '.';
     descEl.textContent = resumoGrafico;
-    canvasEl.setAttribute('aria-label', 'Gráfico de casos de dengue em ' + rotuloMini + ', ' + rotuloNivel);
+    canvasEl.setAttribute('aria-label', 'Gráfico de dengue em ' + rotuloMini + ', ' + rotuloNivel);
   }
   const o = orient.niveis[nivel];
   $('o-texto').textContent = o.texto;
@@ -528,19 +697,40 @@ function renderizarComparacaoEstado(uf) {
   const escuro = document.documentElement.dataset.tema === 'escuro';
   const barraNeutra = escuro ? '#314030' : '#DCE3D2';
 
-  const lista = Object.entries(dadosEstado.municipios || {}).map(([nome, m]) => ({
-    nome,
-    ult: m.casos.length ? (Number(m.casos[m.casos.length - 1]) || 0) : 0,
-    nv: m.nivel.length ? (m.nivel[m.nivel.length - 1] || 1) : 1,
-  })).sort((a, b) => (b.ult - a.ult) || ordenarPt(a.nome, b.nome));
+  const lista = Object.entries(dadosEstado.municipios || {}).map(([nome, m]) => {
+    const casRec = (m.casos || []).slice(-periodoAtual);
+    const ult = m.casos.length ? (Number(m.casos[m.casos.length - 1]) || 0) : 0;
+    const totalPer = casRec.reduce((s, x) => s + (Number(x) || 0), 0);
+    let incPer = null;
+    if (typeof m.populacao === 'number' && m.populacao > 0) {
+      incPer = (totalPer / m.populacao) * 100000;
+    } else if (Array.isArray(m.incidencia)) {
+      const vals = m.incidencia.slice(-periodoAtual).filter((x) => typeof x === 'number' && Number.isFinite(x));
+      if (vals.length) incPer = vals.reduce((s, x) => s + x, 0);
+    }
+    return {
+      nome,
+      ult,
+      incPer: incPer !== null ? Number(incPer.toFixed(1)) : null,
+      nv: m.nivel.length ? (m.nivel[m.nivel.length - 1] || 1) : 1,
+    };
+  });
 
-  const maxCasos = Math.max(...lista.map((x) => x.ult), 1);
+  const usarIncidencia = metricaCidades === 'incidencia' && lista.some((x) => x.incPer !== null);
+  lista.sort((a, b) => {
+    const va = usarIncidencia ? (a.incPer || 0) : a.ult;
+    const vb = usarIncidencia ? (b.incPer || 0) : b.ult;
+    return (vb - va) || ordenarPt(a.nome, b.nome);
+  });
+
+  const maxVal = Math.max(...lista.map((x) => (usarIncidencia ? (x.incPer || 0) : x.ult)), 1);
   cont.textContent = '';
 
   lista.forEach((item) => {
     const ativa = !modoEstadoInteiro && item.nome === municipioAtual;
     const corItem = corDoNivel(item.nv);
-    const pct = item.ult === 0 ? 4 : Math.max(8, Math.round((item.ult / maxCasos) * 100));
+    const valor = usarIncidencia ? (item.incPer || 0) : item.ult;
+    const pct = valor === 0 ? 4 : Math.max(8, Math.round((valor / maxVal) * 100));
 
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -555,7 +745,9 @@ function renderizarComparacaoEstado(uf) {
     const spVal = document.createElement('span');
     spVal.className = 'cid-val';
     spVal.style.color = corItem;
-    spVal.textContent = item.ult + (item.ult === 1 ? ' caso' : ' casos');
+    spVal.textContent = usarIncidencia
+      ? valor.toFixed(0) + ' / 100k'
+      : item.ult + (item.ult === 1 ? ' caso' : ' casos');
     cab.append(spNome, spVal);
 
     const trilha = document.createElement('div');
@@ -579,11 +771,12 @@ function renderizarComparacaoEstado(uf) {
   if (nota) {
     if (lista.length <= 1) {
       nota.textContent = 'No momento, apenas ' + (lista[0] ? lista[0].nome : 'esta cidade') + ' está incluída para ' + nomeEstado + '.';
-      nota.hidden = false;
+    } else if (usarIncidencia) {
+      nota.textContent = 'Taxa acumulada em ' + periodoAtual + ' sem. por 100 mil hab. (IBGE). Clique em uma cidade para abrir.';
     } else {
-      nota.textContent = 'Clique em uma cidade para ver o painel dela.';
-      nota.hidden = false;
+      nota.textContent = 'Casos da última semana. Clique em uma cidade para ver o painel dela.';
     }
+    nota.hidden = false;
   }
 }
 
@@ -606,6 +799,11 @@ function mostrar(uf, nome) {
     rotuloNivel: NOMES[nivel],
     semanas: m.semanas,
     casos: m.casos,
+    niveis: m.nivel,
+    temp: m.temp,
+    umid: m.umid,
+    rt: m.rt,
+    incidencia: m.incidencia,
     avisoEscopo: '',
   });
 }
@@ -615,7 +813,7 @@ function mostrarEstadoInteiro(uf) {
   if (!dadosEstado) return;
   modoEstadoInteiro = true;
 
-  const { semanas, casos, maiorNivel, nomes } = somarEstado(dadosEstado);
+  const { semanas, casos, niveis, temp, umid, rt, incidencia, maiorNivel, nomes } = somarEstado(dadosEstado);
   const nomeEstado = dadosEstado.nome || uf;
   const qtd = nomes.length;
   const plural = qtd === 1 ? '1 município incluído' : qtd + ' municípios incluídos';
@@ -629,6 +827,11 @@ function mostrarEstadoInteiro(uf) {
     rotuloNivel: 'Maior alerta: ' + NOMES[maiorNivel],
     semanas,
     casos,
+    niveis,
+    temp,
+    umid,
+    rt,
+    incidencia,
     avisoEscopo:
       'Atenção: esta soma considera apenas ' +
       (qtd === 1 ? 'o município incluído' : 'os ' + qtd + ' municípios incluídos') +
@@ -656,15 +859,98 @@ function nomeDoEstado(uf) {
   return uf;
 }
 
+function calcularResumoMapa(dadosEstado) {
+  const soma = somarEstado(dadosEstado);
+  const v = variacao(soma.casos);
+  const tendencia = v === null ? 'estavel' : (v > 15 ? 'subindo' : (v < -15 ? 'caindo' : 'estavel'));
+  const tempRec = mediaValida(soma.temp.slice(-4));
+  const faixaClima = tempRec === null ? 0 : (tempRec >= 28.5 ? 3 : (tempRec >= 26.5 ? 2 : 1));
+  return {
+    nivel: soma.maiorNivel,
+    variacao: v,
+    tendencia,
+    tempMedia: tempRec,
+    faixaClima,
+    casosUlt: soma.casos.length ? soma.casos[soma.casos.length - 1] : 0,
+  };
+}
+
 function aplicarEstadoNoMapa(uf, dadosEstado) {
-  const nivel = maiorNivelEstado(dadosEstado);
-  niveisMapa[uf] = nivel;
+  const res = calcularResumoMapa(dadosEstado);
+  niveisMapa[uf] = res.nivel;
+  resumoMapa[uf] = res;
   const g = document.querySelector('.mapa-uf[data-uf="' + uf + '"]');
   if (g) {
-    g.dataset.nivel = String(nivel);
-    g.setAttribute('aria-label', nomeDoEstado(uf) + ' (' + uf + ') — Maior alerta: ' + NOMES[nivel]);
+    g.dataset.nivel = String(res.nivel);
+    g.dataset.tendencia = res.tendencia;
+    if (res.faixaClima) g.dataset.clima = String(res.faixaClima);
+    g.setAttribute('aria-label', nomeDoEstado(uf) + ' (' + uf + ') — Maior alerta: ' + NOMES[res.nivel]);
   }
   if (uf === estadoAtual) atualizarInfoMapa(uf);
+  atualizarTermometroMapa();
+}
+
+function atualizarTermometroMapa() {
+  const termo = $('mapa-termometro');
+  const legenda = $('mapa-legenda');
+  const svg = $('mapa-amazonia');
+  if (svg) svg.dataset.camada = camadaMapa;
+
+  const contagem = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  let totalMunis = 0;
+  Object.values(cacheEstados).forEach((est) => {
+    Object.values((est && est.municipios) || {}).forEach((m) => {
+      const nv = m.nivel && m.nivel.length ? (m.nivel[m.nivel.length - 1] || 1) : 1;
+      if (contagem[nv] !== undefined) {
+        contagem[nv]++;
+        totalMunis++;
+      }
+    });
+  });
+
+  if (termo) {
+    if (camadaMapa === 'alerta' && totalMunis > 0) {
+      termo.hidden = false;
+      termo.setAttribute(
+        'aria-label',
+        totalMunis + ' municípios monitorados: ' +
+        contagem[1] + ' em alerta verde, ' +
+        contagem[2] + ' em amarelo, ' +
+        contagem[3] + ' em laranja e ' +
+        contagem[4] + ' em vermelho.'
+      );
+      termo.innerHTML = [1, 2, 3, 4]
+        .filter((n) => contagem[n] > 0)
+        .map((n) => {
+          const pct = ((contagem[n] / totalMunis) * 100).toFixed(2);
+          return '<span class="termo-seg termo-n' + n + '" style="width:' + pct + '%" title="' + NOMES[n] + ': ' + contagem[n] + ' municípios"></span>';
+        })
+        .join('');
+    } else {
+      termo.hidden = true;
+    }
+  }
+
+  if (legenda) {
+    if (camadaMapa === 'tendencia') {
+      legenda.innerHTML =
+        '<li><span class="leg-cor leg-t-subindo" aria-hidden="true"></span>Subindo (+15%)</li>' +
+        '<li><span class="leg-cor leg-t-estavel" aria-hidden="true"></span>Estável</li>' +
+        '<li><span class="leg-cor leg-t-caindo" aria-hidden="true"></span>Caindo (-15%)</li>';
+    } else if (camadaMapa === 'clima') {
+      legenda.innerHTML =
+        '<li><span class="leg-cor leg-c1" aria-hidden="true"></span>Abaixo de 26,5 °C</li>' +
+        '<li><span class="leg-cor leg-c2" aria-hidden="true"></span>26,5 a 28,4 °C</li>' +
+        '<li><span class="leg-cor leg-c3" aria-hidden="true"></span>28,5 °C ou mais (alta receptividade)</li>';
+    } else {
+      const sufixo = (n) => (totalMunis > 0 ? ' · ' + contagem[n] : '');
+      legenda.innerHTML =
+        '<li><span class="leg-cor leg-n1" aria-hidden="true"></span>Verde (baixo' + sufixo(1) + ')</li>' +
+        '<li><span class="leg-cor leg-n2" aria-hidden="true"></span>Amarelo (atenção' + sufixo(2) + ')</li>' +
+        '<li><span class="leg-cor leg-n3" aria-hidden="true"></span>Laranja (alta' + sufixo(3) + ')</li>' +
+        '<li><span class="leg-cor leg-n4" aria-hidden="true"></span>Vermelho (crítico' + sufixo(4) + ')</li>';
+    }
+  }
 }
 
 function atualizarInfoMapa(uf) {
@@ -672,13 +958,30 @@ function atualizarInfoMapa(uf) {
   const nivelEl = $('mapa-uf-nivel');
   if (!nomeEl || !nivelEl) return;
   nomeEl.textContent = nomeDoEstado(uf) + ' (' + uf + ')';
-  const nivel = niveisMapa[uf];
-  if (nivel) {
-    nivelEl.textContent = 'Maior alerta: ' + NOMES[nivel];
-    nivelEl.dataset.nivel = String(nivel);
-  } else {
+  const res = resumoMapa[uf];
+  if (!res) {
     nivelEl.textContent = 'Carregando…';
     nivelEl.removeAttribute('data-nivel');
+    return;
+  }
+
+  if (camadaMapa === 'tendencia') {
+    const mapaTend = { subindo: ['Tendência: subindo', '4'], estavel: ['Tendência: estável', '2'], caindo: ['Tendência: caindo', '1'] };
+    const par = mapaTend[res.tendencia] || mapaTend.estavel;
+    const varTxt = res.variacao !== null ? ' (' + (res.variacao > 0 ? '+' : '') + res.variacao + '%)' : '';
+    nivelEl.textContent = par[0] + varTxt;
+    nivelEl.dataset.nivel = par[1];
+  } else if (camadaMapa === 'clima') {
+    if (res.tempMedia !== null) {
+      nivelEl.textContent = 'Temp. média: ' + res.tempMedia.toFixed(1).replace('.', ',') + ' °C';
+      nivelEl.dataset.nivel = String(res.faixaClima === 3 ? 3 : (res.faixaClima === 2 ? 2 : 1));
+    } else {
+      nivelEl.textContent = 'Clima indisponível';
+      nivelEl.removeAttribute('data-nivel');
+    }
+  } else {
+    nivelEl.textContent = NOMES[res.nivel] + ' · ' + res.casosUlt + (res.casosUlt === 1 ? ' caso' : ' casos');
+    nivelEl.dataset.nivel = String(res.nivel);
   }
 }
 
@@ -717,6 +1020,19 @@ async function carregarMapaEstados() {
 
 function configurarMapa() {
   const selEstado = $('estado');
+  document.querySelectorAll('[data-camada]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nova = btn.dataset.camada;
+      if (!nova || nova === camadaMapa) return;
+      camadaMapa = nova;
+      document.querySelectorAll('[data-camada]').forEach((b) => {
+        b.setAttribute('aria-pressed', b.dataset.camada === camadaMapa ? 'true' : 'false');
+      });
+      atualizarTermometroMapa();
+      atualizarInfoMapa(estadoAtual);
+    });
+  });
+
   document.querySelectorAll('.mapa-uf').forEach((g) => {
     const uf = g.dataset.uf;
     const selecionar = () => {

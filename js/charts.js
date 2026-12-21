@@ -1,8 +1,11 @@
-// Gráfico limpo (só barras sem grade, destaque na última semana) + sparklines SVG + datas reais
+// Gráficos do Radar da Amazônia: Casos + Alertas semanais + Média, Clima × Casos e Ritmo (Rt)
 let grafico = null;
 let ultimosDadosGrafico = null;
 
 const MESES_CURTOS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const CORES_BARRA_CLARO = { 1: '#5C8F4D', 2: '#C79B23', 3: '#D97236', 4: '#C44536' };
+const CORES_BARRA_ESCURO = { 1: '#64B35B', 2: '#DFB247', 3: '#EA8B50', 4: '#EB6D61' };
+const NOMES_ALERTA = { 1: 'Alerta verde', 2: 'Alerta amarelo', 3: 'Alerta laranja', 4: 'Alerta vermelho' };
 
 function dataDaSemanaEpi(se) {
   const m = String(se).match(/(\d+)\/(\d+)/);
@@ -11,7 +14,7 @@ function dataDaSemanaEpi(se) {
   const ano = m[2].length === 2 ? 2000 + Number(m[2]) : Number(m[2]);
   if (!sem || !ano) return null;
   const jan4 = new Date(Date.UTC(ano, 0, 4));
-  const diaSem = jan4.getUTCDay(); // 0 = domingo
+  const diaSem = jan4.getUTCDay();
   const inicioSem1 = new Date(jan4.getTime() - diaSem * 86400000);
   return new Date(inicioSem1.getTime() + (sem - 1) * 7 * 86400000);
 }
@@ -30,60 +33,12 @@ function formatarDataCompleta(se, ehUltima) {
   return 'Semana de ' + dia + ' de ' + MESES_CURTOS[d.getUTCMonth()] + '. de ' + d.getUTCFullYear() + (ehUltima ? ' (atual)' : '');
 }
 
-function desenharSparklines(casos, cor) {
-  const elArea = document.getElementById('spark-area');
-  const elBars = document.getElementById('spark-bars');
-  if (!casos.length) return;
-
-  const escuro = document.documentElement.dataset.tema === 'escuro';
-  const barraNeutra = escuro ? '#314030' : '#DCE3D2';
-  const sw = 88, sh = 44;
-  const minV = Math.min(...casos);
-  const maxV = Math.max(...casos);
-  const span = maxV - minV || 1;
-
-  if (elArea) {
-    const pts = casos.map((v, i) => [
-      4 + (casos.length > 1 ? (i / (casos.length - 1)) * (sw - 8) : (sw - 8) / 2),
-      sh - ((v - minV) / span) * (sh - 14) - 6
-    ]);
-    let lineD = 'M ' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
-    for (let i = 0; i < pts.length - 1; i++) {
-      const cx = (pts[i][0] + pts[i + 1][0]) / 2;
-      lineD += ' C ' + cx.toFixed(1) + ' ' + pts[i][1].toFixed(1) + ', ' + cx.toFixed(1) + ' ' + pts[i + 1][1].toFixed(1) + ', ' + pts[i + 1][0].toFixed(1) + ' ' + pts[i + 1][1].toFixed(1);
-    }
-    const last = pts[pts.length - 1];
-    const areaD = lineD + ' L ' + last[0].toFixed(1) + ' ' + sh + ' L ' + pts[0][0].toFixed(1) + ' ' + sh + ' Z';
-    elArea.innerHTML =
-      '<svg viewBox="0 0 ' + sw + ' ' + sh + '">' +
-      '<defs><linearGradient id="spGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + cor + '" stop-opacity="0.34"/><stop offset="100%" stop-color="' + cor + '" stop-opacity="0.01"/></linearGradient></defs>' +
-      '<path d="' + areaD + '" fill="url(#spGrad)"/>' +
-      '<path d="' + lineD + '" fill="none" stroke="' + cor + '" stroke-width="2.2" stroke-linecap="round"/>' +
-      '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="3.2" fill="' + cor + '"/>' +
-      '</svg>';
-  }
-
-  if (elBars) {
-    const step = sw / casos.length;
-    const bw = Math.max(5, Math.min(8, step - 3));
-    const pico = Math.max(...casos, 1);
-    let idxPico = casos.indexOf(pico);
-    let rects = '';
-    casos.forEach((v, i) => {
-      const h = Math.max(4, (v / pico) * (sh - 6));
-      const x = (i * step + (step - bw) / 2).toFixed(1);
-      const y = (sh - h).toFixed(1);
-      rects += '<rect x="' + x + '" y="' + y + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" fill="' + (i === idxPico ? cor : barraNeutra) + '"/>';
-    });
-    elBars.innerHTML = '<svg viewBox="0 0 ' + sw + ' ' + sh + '">' + rects + '</svg>';
-  }
-}
-
 const pluginValoresBarras = {
   id: 'valoresBarras',
   afterDatasetsDraw(chart) {
+    if (chart.config._modo !== 'casos') return;
     const meta = chart.getDatasetMeta(0);
-    if (!meta || !meta.data) return;
+    if (!meta || !meta.data || meta.data.length > 10) return;
     const escuro = document.documentElement.dataset.tema === 'escuro';
     const corAtual = chart.config._corAtual || (escuro ? '#74C46B' : '#2F6427');
     const { ctx } = chart;
@@ -95,114 +50,387 @@ const pluginValoresBarras = {
       const val = chart.data.datasets[0].data[i];
       if (val === null || val === undefined) return;
       const ehUltima = i === total - 1;
-      ctx.font = (ehUltima ? '800 12.5px ' : '600 11.5px ') + 'system-ui, -apple-system, "Segoe UI", sans-serif';
+      ctx.font = (ehUltima ? '800 12px ' : '600 11px ') + 'system-ui, -apple-system, "Segoe UI", sans-serif';
       ctx.fillStyle = ehUltima ? corAtual : (escuro ? '#B3C1AB' : '#5C6953');
-      ctx.fillText(String(val), barra.x, barra.y - 7);
+      ctx.fillText(String(val), barra.x, barra.y - 6);
     });
     ctx.restore();
   }
 };
 
-function desenharGrafico(semanas, casos, cor) {
-  ultimosDadosGrafico = { semanas, casos, cor };
+const pluginLinhaReferencia = {
+  id: 'linhaReferencia',
+  beforeDatasetsDraw(chart) {
+    const ref = chart.config._refLinha;
+    if (!ref || !chart.scales.y) return;
+    const { ctx, chartArea, scales: { y } } = chart;
+    const yPos = y.getPixelForValue(ref.valor);
+    if (ref.faixas && yPos >= chartArea.top && yPos <= chartArea.bottom) {
+      ctx.save();
+      ctx.fillStyle = ref.corAcima;
+      ctx.fillRect(chartArea.left, chartArea.top, chartArea.right - chartArea.left, yPos - chartArea.top);
+      ctx.fillStyle = ref.corAbaixo;
+      ctx.fillRect(chartArea.left, yPos, chartArea.right - chartArea.left, chartArea.bottom - yPos);
+      ctx.restore();
+    }
+  },
+  afterDatasetsDraw(chart) {
+    const ref = chart.config._refLinha;
+    if (!ref || !chart.scales.y) return;
+    const { ctx, chartArea, scales: { y } } = chart;
+    const yPos = y.getPixelForValue(ref.valor);
+    if (yPos < chartArea.top - 4 || yPos > chartArea.bottom + 4) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = ref.cor;
+    ctx.moveTo(chartArea.left, yPos);
+    ctx.lineTo(chartArea.right, yPos);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = '700 10.5px system-ui, -apple-system, "Segoe UI", sans-serif';
+    ctx.fillStyle = ref.cor;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(ref.rotulo, chartArea.right - 2, yPos - 4);
+    ctx.restore();
+  }
+};
+
+function desenharGrafico(opcoes) {
+  ultimosDadosGrafico = { ...opcoes };
   if (grafico) grafico.destroy();
 
+  const {
+    semanas = [],
+    casos = [],
+    niveis = [],
+    temp = [],
+    umid = [],
+    rt = [],
+    incidencia = [],
+    cor = '#2F6427',
+    modo = 'casos',
+  } = opcoes;
+
   const escuro = document.documentElement.dataset.tema === 'escuro';
-  const barraNeutra = escuro ? '#314030' : '#DCE3D2';
+  const paletaBarras = escuro ? CORES_BARRA_ESCURO : CORES_BARRA_CLARO;
+  const barraNeutra = escuro ? 'rgba(179, 193, 171, 0.25)' : 'rgba(75, 100, 57, 0.22)';
   const tickCor = escuro ? '#B3C1AB' : '#5C6953';
   const baseCor = escuro ? 'rgba(226, 234, 214, 0.16)' : 'rgba(38, 51, 32, 0.12)';
+  const gridCor = escuro ? 'rgba(226, 234, 214, 0.08)' : 'rgba(38, 51, 32, 0.07)';
   const canvas = document.getElementById('grafico');
-  const ctx = canvas.getContext('2d');
+  if (!canvas) return;
 
-  const grad = ctx.createLinearGradient(0, 0, 0, 200);
-  grad.addColorStop(0, cor);
-  grad.addColorStop(1, cor + 'B8');
-
-  const fundo = casos.map((_, i) => (i === casos.length - 1 ? grad : barraNeutra));
   const rotulos = semanas.map((s, i) => {
     const dt = formatarDataCurta(s);
     return i === semanas.length - 1 ? [dt, 'atual'] : dt;
   });
 
-  const config = {
-    type: 'bar',
-    plugins: [pluginValoresBarras],
-    _corAtual: cor,
-    data: {
-      labels: rotulos,
-      datasets: [
-        {
-          label: 'Casos',
-          data: casos,
-          backgroundColor: fundo,
-          hoverBackgroundColor: casos.map((_, i) => (i === casos.length - 1 ? cor : (escuro ? '#415540' : '#C6D2B8'))),
-          borderRadius: { topLeft: 8, topRight: 8, bottomLeft: 2, bottomRight: 2 },
-          borderSkipped: 'bottom',
-          barPercentage: 0.58,
-          categoryPercentage: 0.8,
-        }
-      ]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      interaction: { mode: 'index', intersect: false },
-      layout: { padding: { top: 22 } },
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          backgroundColor: escuro ? '#0C120B' : '#1F2B1A',
-          borderColor: escuro ? 'rgba(226, 234, 214, 0.2)' : 'transparent',
-          borderWidth: escuro ? 1 : 0,
-          titleColor: '#FCFBF7',
-          bodyColor: '#E2EAD6',
-          padding: 10,
-          cornerRadius: 10,
-          displayColors: false,
-          callbacks: {
-            title: (itens) => {
-              const i = itens[0].dataIndex;
-              return formatarDataCompleta(semanas[i], i === semanas.length - 1);
-            },
-            label: (item) => {
-              const v = item.parsed.y;
-              return v + (v === 1 ? ' caso registrado' : ' casos registrados');
-            },
-            afterLabel: (item) => {
-              const i = item.dataIndex;
-              if (i === 0) return '';
-              const dif = casos[i] - casos[i - 1];
-              if (dif > 0) return '+' + dif + ' em relação à semana anterior';
-              if (dif < 0) return dif + ' em relação à semana anterior';
-              return 'Mesmo número da semana anterior';
-            }
-          }
-        }
-      },
-      scales: {
-        x: {
-          grid: { display: false },
-          border: { display: true, color: baseCor },
-          ticks: { color: tickCor, font: { size: 11, weight: '500' }, maxRotation: 0, autoSkip: true, autoSkipPadding: 6 }
-        },
-        y: {
-          display: false,
-          beginAtZero: true,
-          grace: '14%',
-        }
-      }
-    }
+  const tooltipBase = {
+    backgroundColor: escuro ? '#0C120B' : '#1F2B1A',
+    borderColor: escuro ? 'rgba(226, 234, 214, 0.2)' : 'transparent',
+    borderWidth: escuro ? 1 : 0,
+    titleColor: '#FCFBF7',
+    bodyColor: '#E2EAD6',
+    padding: 10,
+    cornerRadius: 10,
+    displayColors: false,
   };
+
+  let config = null;
+
+  if (modo === 'clima') {
+    const corTemp = escuro ? '#F09356' : '#C2591A';
+    const tempsValidas = temp.filter((v) => typeof v === 'number' && Number.isFinite(v));
+    const minT = tempsValidas.length ? Math.floor(Math.min(...tempsValidas) - 2) : 20;
+    const maxT = tempsValidas.length ? Math.ceil(Math.max(...tempsValidas) + 2) : 34;
+
+    config = {
+      type: 'bar',
+      _modo: 'clima',
+      data: {
+        labels: rotulos,
+        datasets: [
+          {
+            type: 'bar',
+            label: 'Casos',
+            data: casos,
+            yAxisID: 'y',
+            backgroundColor: barraNeutra,
+            hoverBackgroundColor: escuro ? 'rgba(179, 193, 171, 0.42)' : 'rgba(75, 100, 57, 0.36)',
+            borderRadius: { topLeft: 6, topRight: 6 },
+            borderSkipped: 'bottom',
+            barPercentage: semanas.length > 10 ? 0.72 : 0.56,
+            order: 2,
+          },
+          {
+            type: 'line',
+            label: 'Temperatura (°C)',
+            data: temp,
+            yAxisID: 'yClima',
+            borderColor: corTemp,
+            backgroundColor: corTemp,
+            borderWidth: 2.5,
+            pointRadius: semanas.length > 12 ? 2.5 : 3.5,
+            pointHoverRadius: 5,
+            tension: 0.32,
+            spanGaps: true,
+            order: 1,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        layout: { padding: { top: 8 } },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            ...tooltipBase,
+            callbacks: {
+              title: (itens) => {
+                const i = itens[0].dataIndex;
+                return formatarDataCompleta(semanas[i], i === semanas.length - 1);
+              },
+              label: (item) => {
+                if (item.datasetIndex === 0) {
+                  const v = item.parsed.y;
+                  return v + (v === 1 ? ' caso registrado' : ' casos registrados');
+                }
+                const t = item.parsed.y;
+                if (t === null || t === undefined) return 'Temperatura indisponível';
+                return 'Temperatura média: ' + t.toFixed(1).replace('.', ',') + ' °C';
+              },
+              afterBody: (itens) => {
+                const i = itens[0].dataIndex;
+                const u = umid[i];
+                if (typeof u === 'number' && Number.isFinite(u)) {
+                  return 'Umidade média: ' + Math.round(u) + '%';
+                }
+                return '';
+              },
+            },
+          },
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            border: { display: true, color: baseCor },
+            ticks: { color: tickCor, font: { size: 11, weight: '500' }, maxRotation: 0, autoSkip: true, autoSkipPadding: 8 },
+          },
+          y: {
+            position: 'left',
+            beginAtZero: true,
+            grace: '12%',
+            grid: { color: gridCor },
+            border: { display: false },
+            ticks: { color: tickCor, font: { size: 10.5 }, maxTicksLimit: 4 },
+          },
+          yClima: {
+            position: 'right',
+            min: minT,
+            max: maxT,
+            grid: { display: false },
+            border: { display: false },
+            ticks: {
+              color: corTemp,
+              font: { size: 10.5, weight: '600' },
+              maxTicksLimit: 4,
+              callback: (v) => v + '°',
+            },
+          },
+        },
+      },
+    };
+  } else if (modo === 'rt') {
+    const corLinha = escuro ? '#93C5FD' : '#2563EB';
+    const corAlto = escuro ? '#F27A6E' : '#C44536';
+    const corBaixo = escuro ? '#74C46B' : '#2F6427';
+    const rtsValidos = rt.filter((v) => typeof v === 'number' && Number.isFinite(v));
+    const maxRt = Math.max(1.6, ...(rtsValidos.length ? rtsValidos : [1.4]));
+
+    config = {
+      type: 'line',
+      plugins: [pluginLinhaReferencia],
+      _modo: 'rt',
+      _refLinha: {
+        valor: 1.0,
+        rotulo: 'Limiar 1,0',
+        cor: corAlto,
+        faixas: true,
+        corAcima: escuro ? 'rgba(242, 122, 110, 0.09)' : 'rgba(196, 69, 54, 0.07)',
+        corAbaixo: escuro ? 'rgba(116, 196, 107, 0.07)' : 'rgba(47, 100, 39, 0.06)',
+      },
+      data: {
+        labels: rotulos,
+        datasets: [
+          {
+            label: 'Ritmo (Rt)',
+            data: rt,
+            borderColor: corLinha,
+            borderWidth: 2.5,
+            tension: 0.28,
+            spanGaps: true,
+            pointRadius: semanas.length > 12 ? 3 : 4,
+            pointHoverRadius: 6,
+            pointBackgroundColor: rt.map((v) => (typeof v === 'number' && v >= 1 ? corAlto : corBaixo)),
+            pointBorderColor: escuro ? '#1B251A' : '#FFFFFF',
+            pointBorderWidth: 1.5,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        layout: { padding: { top: 10 } },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            ...tooltipBase,
+            callbacks: {
+              title: (itens) => {
+                const i = itens[0].dataIndex;
+                return formatarDataCompleta(semanas[i], i === semanas.length - 1);
+              },
+              label: (item) => {
+                const v = item.parsed.y;
+                if (v === null || v === undefined) return 'Ritmo indisponível nesta semana';
+                const status = v >= 1 ? 'acima de 1,0 (risco de acelerar)' : 'abaixo de 1,0 (desacelerando)';
+                return 'Rt: ' + v.toFixed(2).replace('.', ',') + ' — ' + status;
+              },
+              afterLabel: (item) => {
+                const c = casos[item.dataIndex];
+                return c + (c === 1 ? ' caso na semana' : ' casos na semana');
+              },
+            },
+          },
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            border: { display: true, color: baseCor },
+            ticks: { color: tickCor, font: { size: 11, weight: '500' }, maxRotation: 0, autoSkip: true, autoSkipPadding: 8 },
+          },
+          y: {
+            beginAtZero: true,
+            suggestedMax: Number((maxRt * 1.1).toFixed(1)),
+            grid: { color: gridCor },
+            border: { display: false },
+            ticks: {
+              color: tickCor,
+              font: { size: 10.5 },
+              maxTicksLimit: 5,
+              callback: (v) => Number(v).toFixed(1).replace('.', ','),
+            },
+          },
+        },
+      },
+    };
+  } else {
+    // Modo padrão: Casos semanais coloridos pelo nível de alerta oficial de cada semana + linha de média
+    const media = casos.length ? casos.reduce((s, x) => s + x, 0) / casos.length : 0;
+    const fundo = casos.map((_, i) => {
+      const nv = niveis[i] || 1;
+      const base = paletaBarras[nv] || cor;
+      return i === casos.length - 1 ? cor : base + 'D9';
+    });
+
+    config = {
+      type: 'bar',
+      plugins: [pluginValoresBarras, pluginLinhaReferencia],
+      _modo: 'casos',
+      _corAtual: cor,
+      _refLinha: media > 0
+        ? {
+            valor: media,
+            rotulo: 'Média ' + media.toFixed(1).replace('.', ','),
+            cor: escuro ? 'rgba(226, 234, 214, 0.6)' : 'rgba(38, 51, 32, 0.5)',
+          }
+        : null,
+      data: {
+        labels: rotulos,
+        datasets: [
+          {
+            label: 'Casos',
+            data: casos,
+            backgroundColor: fundo,
+            hoverBackgroundColor: casos.map((_, i) => (i === casos.length - 1 ? cor : (paletaBarras[niveis[i] || 1] || cor))),
+            borderRadius: { topLeft: 7, topRight: 7, bottomLeft: 2, bottomRight: 2 },
+            borderSkipped: 'bottom',
+            barPercentage: semanas.length > 10 ? 0.72 : 0.58,
+            categoryPercentage: 0.82,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        layout: { padding: { top: semanas.length > 10 ? 10 : 22 } },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            ...tooltipBase,
+            callbacks: {
+              title: (itens) => {
+                const i = itens[0].dataIndex;
+                return formatarDataCompleta(semanas[i], i === semanas.length - 1);
+              },
+              label: (item) => {
+                const i = item.dataIndex;
+                const v = item.parsed.y;
+                const nv = niveis[i] || 1;
+                return v + (v === 1 ? ' caso' : ' casos') + ' · ' + (NOMES_ALERTA[nv] || '');
+              },
+              afterLabel: (item) => {
+                const i = item.dataIndex;
+                const linhas = [];
+                const inc = incidencia[i];
+                if (typeof inc === 'number' && Number.isFinite(inc)) {
+                  linhas.push('Incidência: ' + inc.toFixed(1).replace('.', ',') + ' / 100 mil hab.');
+                }
+                if (i > 0) {
+                  const dif = casos[i] - casos[i - 1];
+                  if (dif > 0) linhas.push('+' + dif + ' em relação à semana anterior');
+                  else if (dif < 0) linhas.push(dif + ' em relação à semana anterior');
+                  else linhas.push('Mesmo número da semana anterior');
+                }
+                return linhas;
+              },
+            },
+          },
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            border: { display: true, color: baseCor },
+            ticks: { color: tickCor, font: { size: 11, weight: '500' }, maxRotation: 0, autoSkip: true, autoSkipPadding: 8 },
+          },
+          y: {
+            display: semanas.length > 10,
+            beginAtZero: true,
+            grace: '14%',
+            grid: { color: gridCor },
+            border: { display: false },
+            ticks: { color: tickCor, font: { size: 10.5 }, maxTicksLimit: 4 },
+          },
+        },
+      },
+    };
+  }
 
   grafico = new Chart(canvas, config);
 }
 
 function redesenharGraficoTema(novaCor) {
   if (ultimosDadosGrafico) {
-    desenharGrafico(
-      ultimosDadosGrafico.semanas,
-      ultimosDadosGrafico.casos,
-      novaCor || ultimosDadosGrafico.cor
-    );
+    desenharGrafico({
+      ...ultimosDadosGrafico,
+      cor: novaCor || ultimosDadosGrafico.cor,
+    });
   }
 }

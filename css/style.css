@@ -159,7 +159,19 @@ h2{font-size:clamp(1.25rem,4.5vw,1.55rem);font-weight:800;letter-spacing:-.02em;
 .mapa-topo{display:flex;flex-direction:column;gap:.75rem;margin-bottom:1rem}
 .mapa-topo h2{margin-bottom:.25rem}
 .mapa-topo .pequeno{margin-top:0}
-.mapa-info{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.55rem .85rem;border-radius:12px;background:#F6F2E9;border:1px solid var(--borda);align-self:flex-start}
+.mapa-controles{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem}
+.mapa-info{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.5rem .85rem;border-radius:12px;background:#F6F2E9;border:1px solid var(--borda);align-self:flex-start}
+
+/* Controles segmentados reutilizáveis (mapa, período, modo e ranking) */
+.seg-grupo,.grafico-modos{display:inline-flex;align-items:center;gap:.2rem;padding:.22rem;border-radius:99px;background:#EFECE3;border:1px solid var(--borda);max-width:100%}
+.grafico-modos{margin-bottom:.65rem;align-self:flex-start;overflow-x:auto}
+.seg-btn{min-height:32px;padding:.25rem .72rem;border:0;border-radius:99px;background:transparent;color:var(--mudo);font:inherit;font-size:.78rem;font-weight:700;white-space:nowrap;cursor:pointer;transition:background-color .14s ease,color .14s ease,box-shadow .14s ease}
+.seg-btn:hover:not(:disabled){color:var(--tinta)}
+.seg-btn[aria-pressed="true"]{background:var(--floresta);color:#fff;box-shadow:0 1px 4px rgba(38,51,32,.16)}
+.seg-btn:disabled{opacity:.42;cursor:not-allowed}
+.seg-compacto .seg-btn{min-height:28px;padding:.18rem .58rem;font-size:.74rem}
+.grafico-nota{margin:.55rem 0 0;font-size:.78rem;line-height:1.4;color:var(--mudo)}
+.grafico-nota[hidden]{display:none}
 .mapa-info b{font-size:.9rem;color:var(--tinta)}
 .mapa-info .pilula{--cor-nivel:var(--n1)}
 .mapa-info .pilula[data-nivel="1"]{--cor-nivel:var(--n1)}
@@ -180,6 +192,34 @@ h2{font-size:clamp(1.25rem,4.5vw,1.55rem);font-weight:800;letter-spacing:-.02em;
 .mapa-uf[data-nivel="4"] path{fill:#DD6F63}
 .mapa-uf[data-nivel="4"] text{fill:#fff}
 
+/* Camada Tendência no mapa */
+.mapa-svg[data-camada="tendencia"] .mapa-uf[data-tendencia="caindo"] path{fill:#95BC81}
+.mapa-svg[data-camada="tendencia"] .mapa-uf[data-tendencia="estavel"] path{fill:#E8C666}
+.mapa-svg[data-camada="tendencia"] .mapa-uf[data-tendencia="subindo"] path{fill:#DD6F63}
+.mapa-svg[data-camada="tendencia"] .mapa-uf[data-tendencia="subindo"] text{fill:#fff}
+.mapa-svg[data-camada="tendencia"] .mapa-uf[aria-pressed="true"][data-tendencia="caindo"] path{fill:#2F6427}
+.mapa-svg[data-camada="tendencia"] .mapa-uf[aria-pressed="true"][data-tendencia="estavel"] path{fill:#8C6700}
+.mapa-svg[data-camada="tendencia"] .mapa-uf[aria-pressed="true"][data-tendencia="subindo"] path{fill:#9E2A1C}
+
+/* Camada Clima (°C) no mapa */
+.mapa-svg[data-camada="clima"] .mapa-uf path{fill:#D8DEC9}
+.mapa-svg[data-camada="clima"] .mapa-uf[data-clima="1"] path{fill:#9EC5E8}
+.mapa-svg[data-camada="clima"] .mapa-uf[data-clima="2"] path{fill:#F0C078}
+.mapa-svg[data-camada="clima"] .mapa-uf[data-clima="3"] path{fill:#E07A47}
+.mapa-svg[data-camada="clima"] .mapa-uf[data-clima="3"] text{fill:#fff}
+.mapa-svg[data-camada="clima"] .mapa-uf[aria-pressed="true"][data-clima="1"] path{fill:#2563EB}
+.mapa-svg[data-camada="clima"] .mapa-uf[aria-pressed="true"][data-clima="2"] path{fill:#B45309}
+.mapa-svg[data-camada="clima"] .mapa-uf[aria-pressed="true"][data-clima="3"] path{fill:#9E2A1C}
+
+/* Termômetro de distribuição dos municípios (integrado à legenda do mapa) */
+.mapa-termometro{display:flex;gap:2px;height:10px;width:min(480px,100%);margin:.75rem auto 0;border-radius:99px;overflow:hidden;background:#EFEADF}
+.mapa-termometro[hidden]{display:none}
+.termo-seg{height:100%;transition:width .25s ease}
+.termo-n1{background:#2F6427}
+.termo-n2{background:#C79B23}
+.termo-n3{background:#D97236}
+.termo-n4{background:#C44536}
+
 .mapa-uf:hover path,.mapa-uf:focus-visible path{filter:brightness(.93);stroke:#263320;stroke-width:3}
 .mapa-uf[aria-pressed="true"] path{stroke:#263320;stroke-width:3.6;filter:drop-shadow(0 4px 8px rgba(38,51,32,.22))}
 .mapa-uf[aria-pressed="true"][data-nivel="1"] path{fill:#2F6427}
@@ -195,8 +235,20 @@ h2{font-size:clamp(1.25rem,4.5vw,1.55rem);font-weight:800;letter-spacing:-.02em;
 .leg-n2{background:#E8C666}
 .leg-n3{background:#E4925B}
 .leg-n4{background:#DD6F63}
+.leg-t-subindo{background:#DD6F63}
+.leg-t-estavel{background:#E8C666}
+.leg-t-caindo{background:#95BC81}
+.leg-c1{background:#9EC5E8}
+.leg-c2{background:#F0C078}
+.leg-c3{background:#E07A47}
 
 [data-tema="escuro"] .mapa-info{background:rgba(255,255,255,.06);border-color:var(--borda)}
+[data-tema="escuro"] .seg-grupo,[data-tema="escuro"] .grafico-modos{background:rgba(255,255,255,.06);border-color:var(--borda)}
+[data-tema="escuro"] .mapa-termometro{background:rgba(255,255,255,.08)}
+[data-tema="escuro"] .termo-n1{background:#74C46B}
+[data-tema="escuro"] .termo-n2{background:#E5B94C}
+[data-tema="escuro"] .termo-n3{background:#F09356}
+[data-tema="escuro"] .termo-n4{background:#F27A6E}
 [data-tema="escuro"] .mapa-uf path{stroke:#182017}
 [data-tema="escuro"] .mapa-uf:hover path,[data-tema="escuro"] .mapa-uf:focus-visible path,[data-tema="escuro"] .mapa-uf[aria-pressed="true"] path{stroke:#F3EFE6}
 [data-tema="escuro"] .mapa-legenda{border-top-color:var(--borda)}
@@ -494,7 +546,7 @@ main:focus{outline:none}
 
   .painel{padding:1.45rem 1.65rem}
   .painel-topo{flex-direction:row;align-items:center;flex-wrap:wrap;gap:.75rem}
-  .painel-topo .pequeno{margin-left:auto}
+  .painel-topo .pequeno,.painel-topo .painel-periodo{margin-left:auto}
   .btn-mini{min-height:34px;padding:.28rem .8rem}
   .painel-corpo{grid-template-columns:1.35fr 1fr;gap:1.15rem;margin:1.2rem 0 1.25rem}
   .grafico{height:215px}

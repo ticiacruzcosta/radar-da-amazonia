@@ -213,6 +213,9 @@ def selecionar_municipios(sessao, estado):
         None,
     )
 
+    time.sleep(PAUSA_SEGUNDOS)
+    populacao = buscar_populacao_ibge(sessao, estado["codigo_ibge"])
+
     # ATENÇÃO (Maranhão): apenas parte dos municípios do Maranhão pertence à
     # Amazônia Legal (a oeste do meridiano 44° W). A lista oficial de municípios
     # maranhenses da Amazônia Legal precisa ser confirmada no IBGE antes de
@@ -220,22 +223,19 @@ def selecionar_municipios(sessao, estado):
     if uf == "MA":
         if codigo_capital is None:
             raise ValueError(f"Capital '{capital}' não encontrada na lista do IBGE para MA.")
-        return [(municipios_ibge[codigo_capital], codigo_capital)]
-
-    time.sleep(PAUSA_SEGUNDOS)
-    populacao = buscar_populacao_ibge(sessao, estado["codigo_ibge"])
+        return [(municipios_ibge[codigo_capital], codigo_capital, populacao.get(codigo_capital, 0))]
 
     selecionados = []
     if codigo_capital is not None:
-        selecionados.append((municipios_ibge[codigo_capital], codigo_capital))
+        selecionados.append((municipios_ibge[codigo_capital], codigo_capital, populacao.get(codigo_capital, 0)))
 
     # Ordena os demais municípios (sem repetir a capital) por população decrescente
     demais = [
-        (nome, cod)
+        (nome, cod, populacao.get(cod, 0))
         for cod, nome in municipios_ibge.items()
         if cod != codigo_capital
     ]
-    demais.sort(key=lambda par: populacao.get(par[1], 0), reverse=True)
+    demais.sort(key=lambda trio: trio[2], reverse=True)
     selecionados.extend(demais[:OUTROS_MAIS_POPULOSOS])
     return selecionados
 
@@ -264,6 +264,37 @@ def converter_nivel(valor):
     return num if 1 <= num <= 4 else 1
 
 
+def converter_decimal(valor, casas=1, minimo=None, maximo=None):
+    """Converte número decimal opcional (temperatura, umidade, Rt, incidência) ou retorna None."""
+    if valor is None or isinstance(valor, bool):
+        return None
+    try:
+        num = float(valor)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(num):
+        return None
+    if minimo is not None and num < minimo:
+        return None
+    if maximo is not None and num > maximo:
+        return None
+    return round(num, casas)
+
+
+def validar_lista_opcional(dado, campo, tamanho):
+    """Valida listas numéricas opcionais (permite None em semanas sem medição)."""
+    lista = dado.get(campo)
+    if lista is None:
+        return
+    if not isinstance(lista, list) or len(lista) != tamanho:
+        raise ValueError(f"Lista opcional '{campo}' deve ter tamanho {tamanho}.")
+    for v in lista:
+        if v is None:
+            continue
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+            raise ValueError(f"Valor inválido em '{campo}': {v!r}")
+
+
 def validar_serie_municipio(dado):
     """Valida a estrutura e os tipos da série semanal antes de aceitar o município."""
     if not isinstance(dado, dict):
@@ -285,6 +316,13 @@ def validar_serie_municipio(dado):
             raise ValueError(f"Valor de casos inválido: {c!r}")
         if not isinstance(n, int) or isinstance(n, bool) or not (1 <= n <= 4):
             raise ValueError(f"Nível de alerta inválido: {n!r}")
+
+    pop = dado.get("populacao")
+    if pop is not None and (not isinstance(pop, int) or isinstance(pop, bool) or pop < 0):
+        raise ValueError(f"População inválida: {pop!r}")
+
+    for campo in ("incidencia", "rt", "temp", "umid"):
+        validar_lista_opcional(dado, campo, len(semanas))
 
 
 def validar_saida_estado(saida):
@@ -373,8 +411,8 @@ def salvar_json_atomico(destino, payload, indent=None):
         raise
 
 
-def baixar_dengue_municipio(sessao, geocode, ano):
-    """Baixa e valida as últimas semanas de dengue de um município no InfoDengue."""
+def baixar_dengue_municipio(sessao, geocode, ano, populacao_ibge=0):
+    """Baixa e valida as últimas semanas de dengue, clima, Rt e incidência no InfoDengue."""
     params = {
         "geocode": geocode,
         "disease": "dengue",
@@ -401,8 +439,29 @@ def baixar_dengue_municipio(sessao, geocode, ano):
     semanas = [f"SE {str(x['SE'])[4:]}/{str(x['SE'])[2:4]}" for x in linhas]
     casos = [converter_casos(x.get("casos_est") if x.get("casos_est") is not None else x.get("casos")) for x in linhas]
     nivel = [converter_nivel(x.get("nivel")) for x in linhas]
+    incidencia = [converter_decimal(x.get("p_inc100k"), casas=1, minimo=0) for x in linhas]
+    rt = [converter_decimal(x.get("Rt"), casas=2, minimo=0, maximo=20) for x in linhas]
+    temp = [converter_decimal(x.get("tempmed"), casas=1, minimo=-10, maximo=55) for x in linhas]
+    umid = [converter_decimal(x.get("umidmed"), casas=1, minimo=0, maximo=100) for x in linhas]
 
-    serie = {"semanas": semanas, "casos": casos, "nivel": nivel}
+    pop = int(populacao_ibge) if isinstance(populacao_ibge, int) and populacao_ibge > 0 else 0
+    if pop == 0:
+        for x in reversed(linhas):
+            p = converter_casos(x.get("pop"))
+            if p > 0:
+                pop = p
+                break
+
+    serie = {
+        "semanas": semanas,
+        "casos": casos,
+        "nivel": nivel,
+        "populacao": pop,
+        "incidencia": incidencia,
+        "rt": rt,
+        "temp": temp,
+        "umid": umid,
+    }
     validar_serie_municipio(serie)
     return serie
 
@@ -455,15 +514,15 @@ def main():
             resumo_falhas.append(msg)
             continue
 
-        print(f"[{uf}] Selecionados ({len(lista)}): {', '.join(nome for nome, _ in lista)}")
+        print(f"[{uf}] Selecionados ({len(lista)}): {', '.join(nome for nome, _, _ in lista)}")
         anteriores = carregar_municipios_anteriores(arquivo_uf)
         municipios_uf = {}
         novos_ok_uf = 0
 
-        for nome, codigo in lista:
+        for nome, codigo, pop_ibge in lista:
             time.sleep(PAUSA_SEGUNDOS)
             try:
-                dado = baixar_dengue_municipio(sessao, codigo, ano)
+                dado = baixar_dengue_municipio(sessao, codigo, ano, populacao_ibge=pop_ibge)
                 if dado:
                     municipios_uf[nome] = dado
                     novos_ok_uf += 1

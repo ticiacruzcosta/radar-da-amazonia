@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#4B6439">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css?v=45">
+<link rel="stylesheet" href="css/style.css?v=46">
 <script>try{var t=localStorage.getItem('radar_tema_v1');if(t==='escuro'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.tema='escuro';}catch(e){}</script>
 </head>
 <body>
@@ -86,11 +86,18 @@
         <div class="mapa-topo">
           <div>
             <h2>Mapa da Amazônia Legal</h2>
-            <p class="pequeno">Clique em qualquer estado para ver o painel. As cores mostram o maior nível de alerta atual em cada estado.</p>
+            <p id="mapa-sub" class="pequeno">Clique em um estado para abrir o painel abaixo. Alterne a camada para ver Alerta, Tendência ou Clima.</p>
           </div>
-          <div id="mapa-info" class="mapa-info" aria-live="polite">
-            <b id="mapa-uf-nome">Rondônia (RO)</b>
-            <em id="mapa-uf-nivel" class="pilula">Carregando…</em>
+          <div class="mapa-controles">
+            <div class="seg-grupo" role="group" aria-label="Camada do mapa">
+              <button type="button" class="seg-btn" data-camada="alerta" aria-pressed="true">Alerta</button>
+              <button type="button" class="seg-btn" data-camada="tendencia" aria-pressed="false">Tendência</button>
+              <button type="button" class="seg-btn" data-camada="clima" aria-pressed="false">Clima (°C)</button>
+            </div>
+            <div id="mapa-info" class="mapa-info" aria-live="polite">
+              <b id="mapa-uf-nome">Rondônia (RO)</b>
+              <em id="mapa-uf-nivel" class="pilula">Carregando…</em>
+            </div>
           </div>
         </div>
 
@@ -135,7 +142,9 @@
           </svg>
         </div>
 
-        <ul class="mapa-legenda" aria-label="Legenda dos níveis de alerta">
+        <div id="mapa-termometro" class="mapa-termometro" role="img" aria-label="Distribuição dos municípios monitorados por nível de alerta" hidden></div>
+
+        <ul id="mapa-legenda" class="mapa-legenda" aria-label="Legenda do mapa">
           <li><span class="leg-cor leg-n1" aria-hidden="true"></span>Verde (baixo)</li>
           <li><span class="leg-cor leg-n2" aria-hidden="true"></span>Amarelo (atenção)</li>
           <li><span class="leg-cor leg-n3" aria-hidden="true"></span>Laranja (alta)</li>
@@ -151,7 +160,10 @@
           <h3 id="p-sub">Situação</h3>
           <em id="p-nivel" class="pilula"></em>
           <button type="button" id="btn-estado-inteiro" class="btn-mini" aria-pressed="false">Ver estado inteiro</button>
-          <span class="pequeno">Últimas 8 semanas</span>
+          <div class="seg-grupo painel-periodo" role="group" aria-label="Período do gráfico">
+            <button type="button" class="seg-btn" data-periodo="8" aria-pressed="true">8 sem.</button>
+            <button type="button" class="seg-btn" data-periodo="20" aria-pressed="false">20 sem.</button>
+          </div>
         </div>
 
         <p id="aviso-escopo" class="aviso-escopo" role="note" hidden></p>
@@ -159,21 +171,30 @@
           <div class="grafico-box">
             <div class="grafico-topo">
               <div>
-                <span class="grafico-titulo">Casos por semana</span>
+                <span id="grafico-titulo" class="grafico-titulo">Casos por semana</span>
                 <p id="stat-resumo-linha" class="grafico-sub">Carregando…</p>
               </div>
               <span id="stat-var" class="stat-delta"></span>
+            </div>
+            <div class="grafico-modos" role="group" aria-label="Visualização do gráfico">
+              <button type="button" class="seg-btn" data-modo="casos" aria-pressed="true">Casos</button>
+              <button type="button" class="seg-btn" data-modo="clima" aria-pressed="false">Clima × Casos</button>
+              <button type="button" class="seg-btn" data-modo="rt" aria-pressed="false">Ritmo (Rt)</button>
             </div>
             <div class="grafico">
               <canvas id="grafico" role="img" aria-label="Gráfico de casos de dengue por semana" aria-describedby="grafico-desc"></canvas>
               <p id="grafico-desc" class="sr"></p>
             </div>
+            <p id="grafico-nota" class="grafico-nota" hidden></p>
           </div>
 
           <div class="cidades-box">
             <div class="grafico-topo">
               <span id="cidades-titulo" class="grafico-titulo">Cidades no estado</span>
-              <span class="cidades-dica">última semana</span>
+              <div class="seg-grupo seg-compacto" role="group" aria-label="Métrica de comparação entre cidades">
+                <button type="button" class="seg-btn" data-metrica="casos" aria-pressed="true">Casos</button>
+                <button type="button" class="seg-btn" data-metrica="incidencia" aria-pressed="false">/ 100 mil</button>
+              </div>
             </div>
             <div id="lista-cidades" class="lista-cidades" role="group" aria-label="Comparação entre cidades do estado"></div>
             <p id="cidades-nota" class="pequeno" hidden></p>
@@ -625,7 +646,7 @@
 </footer>
 
 <script src="js/chart.umd.js"></script>
-<script src="js/charts.js?v=45"></script>
-<script src="js/app.js?v=45"></script>
+<script src="js/charts.js?v=46"></script>
+<script src="js/app.js?v=46"></script>
 </body>
 </html>
