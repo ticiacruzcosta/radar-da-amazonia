@@ -1491,7 +1491,7 @@ function configurarTriagem() {
       urgencia = 2;
       selo = 'Atenção: observar e avaliar';
       titulo = 'Procure uma UBS para avaliação';
-      texto = 'Febre ou dores no corpo podem ter várias causas. Uma avaliação na UBS ajuda a identificar cedo dengue, malária ou outras infecções.';
+      texto = 'Febre ou dores no corpo podem indicar o início de dengue ou malária. Uma avaliação na UBS ajuda a identificar cedo e orientar o cuidado certo.';
       passos = [
         'Agende ou procure atendimento na UBS mais próxima.',
         'Mantenha boa hidratação e repouso.',

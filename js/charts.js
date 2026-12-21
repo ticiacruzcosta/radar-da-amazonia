@@ -43,16 +43,22 @@ const pluginValoresBarras = {
     const corAtual = opts.corAtual || (escuro ? '#E2EAD6' : '#1F2B1A');
     const { ctx } = chart;
     const total = meta.data.length;
+    const fundoCard = escuro ? '#202C1F' : '#FFFFFF';
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = fundoCard;
     meta.data.forEach((barra, i) => {
       const val = chart.data.datasets[0].data[i];
       if (val === null || val === undefined) return;
       const ehUltima = i === total - 1;
+      const yTxt = Math.max(14, barra.y - 6);
       ctx.font = (ehUltima ? '800 12px ' : '600 11px ') + 'system-ui, -apple-system, "Segoe UI", sans-serif';
+      ctx.strokeText(String(val), barra.x, yTxt);
       ctx.fillStyle = ehUltima ? corAtual : (escuro ? '#B3C1AB' : '#4E5B46');
-      ctx.fillText(String(val), barra.x, barra.y - 6);
+      ctx.fillText(String(val), barra.x, yTxt);
     });
     ctx.restore();
   }
@@ -89,15 +95,19 @@ const pluginLinhaReferencia = {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Etiqueta legível para a linha de referência
+    // Etiqueta legível para a linha de referência (fora da área das barras quando etiquetaFora=true)
     ctx.font = '700 10.5px system-ui, -apple-system, "Segoe UI", sans-serif';
     const texto = ref.rotulo || '';
     const larguraTexto = ctx.measureText(texto).width;
     const padX = 6;
     const boxW = larguraTexto + padX * 2;
     const boxH = 18;
-    const boxX = chartArea.right - boxW - 2;
-    const boxY = Math.max(chartArea.top + 2, yPos - boxH - 4);
+    const boxX = ref.etiquetaFora
+      ? chartArea.right + 6
+      : chartArea.right - boxW - 2;
+    const boxY = ref.etiquetaFora
+      ? Math.min(Math.max(chartArea.top, yPos - boxH / 2), chartArea.bottom - boxH)
+      : Math.max(chartArea.top + 2, yPos - boxH - 4);
     ctx.fillStyle = escuro ? 'rgba(24, 34, 23, 0.92)' : 'rgba(255, 255, 255, 0.92)';
     ctx.beginPath();
     if (ctx.roundRect) ctx.roundRect(boxX, boxY, boxW, boxH, 5);
@@ -354,9 +364,12 @@ function desenharGrafico(opcoes) {
     const bordas = casos.map((_, i) => (i === casos.length - 1 ? (escuro ? '#E2EAD6' : '#263320') : 'transparent'));
     const espessuraBorda = casos.map((_, i) => (i === casos.length - 1 ? 2 : 0));
 
+    const rotuloMedia = 'Média ' + media.toFixed(1).replace('.', ',');
+    const padDirMedia = media > 0 ? Math.max(76, Math.ceil(rotuloMedia.length * 6.5) + 16) : 4;
+
     config = {
       type: 'bar',
-      plugins: [pluginValoresBarras, pluginLinhaReferencia],
+      plugins: [pluginLinhaReferencia, pluginValoresBarras],
       data: {
         labels: rotulos,
         datasets: [
@@ -378,7 +391,7 @@ function desenharGrafico(opcoes) {
         responsive: true,
         maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
-        layout: { padding: { top: semanas.length > 10 ? 14 : 26 } },
+        layout: { padding: { top: semanas.length > 10 ? 14 : 28, right: padDirMedia } },
         plugins: {
           legend: { display: false },
           valoresBarras: {
@@ -388,7 +401,8 @@ function desenharGrafico(opcoes) {
           linhaReferencia: {
             ativo: media > 0,
             valor: media,
-            rotulo: 'Média ' + media.toFixed(1).replace('.', ','),
+            rotulo: rotuloMedia,
+            etiquetaFora: true,
             cor: escuro ? 'rgba(226, 234, 214, 0.72)' : 'rgba(38, 51, 32, 0.58)',
             corTexto: escuro ? '#E2EAD6' : '#263320',
           },
@@ -432,7 +446,7 @@ function desenharGrafico(opcoes) {
           y: {
             display: semanas.length > 10,
             beginAtZero: true,
-            grace: '14%',
+            grace: '18%',
             grid: { color: gridCor },
             border: { display: false },
             ticks: { color: tickCor, font: { size: 10.5 }, maxTicksLimit: 4 },
