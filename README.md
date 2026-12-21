@@ -7,17 +7,7 @@ Painel web que transforma dados públicos de dengue em informação simples para
 > Este projeto é informativo e **não substitui um profissional de saúde**. Não pede nem guarda dados pessoais de ninguém.
 
 ## O que está no painel
-O painel cobre os **9 estados da Amazônia Legal**, com **41 municípios** (todas as capitais e principais cidades de cada estado), além da opção **Ver estado inteiro** (que soma os municípios incluídos daquele estado):
-
-- **Acre (AC):** Cruzeiro do Sul, Feijó, Rio Branco, Sena Madureira e Tarauacá
-- **Amapá (AP):** Laranjal do Jari, Macapá, Mazagão, Oiapoque e Santana
-- **Amazonas (AM):** Itacoatiara, Manacapuru, Manaus, Parintins e Tefé
-- **Maranhão (MA):** São Luís
-- **Mato Grosso (MT):** Cuiabá, Rondonópolis, Sinop, Sorriso e Várzea Grande
-- **Pará (PA):** Ananindeua, Belém, Marabá, Parauapebas e Santarém
-- **Rondônia (RO):** Ariquemes, Cacoal, Ji-Paraná, Porto Velho e Vilhena
-- **Roraima (RR):** Alto Alegre, Boa Vista, Caracaraí, Pacaraima e Rorainópolis
-- **Tocantins (TO):** Araguaína, Gurupi, Palmas, Paraíso do Tocantins e Porto Nacional
+O painel cobre os **9 estados da Amazônia Legal** (AC, AM, AP, MA, MT, PA, RO, RR e TO) e **todos os seus municípios** com dados oficiais disponíveis no InfoDengue e IBGE, além da opção **Ver estado inteiro** para o total consolidado de cada estado.
 
 ## Funcionalidades
 - Navegação por **abas reais de aplicativo** (`Painel`, `Sintomas`, `Prevenção`, `Guia` e `Perguntas`) com acessibilidade completa por teclado

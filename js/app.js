@@ -726,7 +726,14 @@ function renderizarComparacaoEstado(uf) {
   const maxVal = Math.max(...lista.map((x) => (usarIncidencia ? (x.incPer || 0) : x.ult)), 1);
   cont.textContent = '';
 
-  lista.forEach((item) => {
+  const LIMITE = 6;
+  const exibidos = lista.slice(0, LIMITE);
+  if (!modoEstadoInteiro && municipioAtual && !exibidos.some((x) => x.nome === municipioAtual)) {
+    const atualItem = lista.find((x) => x.nome === municipioAtual);
+    if (atualItem) exibidos.push(atualItem);
+  }
+
+  exibidos.forEach((item) => {
     const ativa = !modoEstadoInteiro && item.nome === municipioAtual;
     const corItem = corDoNivel(item.nv);
     const valor = usarIncidencia ? (item.incPer || 0) : item.ult;
@@ -771,6 +778,10 @@ function renderizarComparacaoEstado(uf) {
   if (nota) {
     if (lista.length <= 1) {
       nota.textContent = 'No momento, apenas ' + (lista[0] ? lista[0].nome : 'esta cidade') + ' está incluída para ' + nomeEstado + '.';
+    } else if (lista.length > LIMITE) {
+      nota.textContent = usarIncidencia
+        ? 'Top ' + LIMITE + ' de ' + lista.length + ' municípios por 100 mil hab. (' + periodoAtual + ' sem.). Use a busca no topo para qualquer cidade.'
+        : 'Top ' + LIMITE + ' de ' + lista.length + ' municípios na última semana. Use a busca no topo para qualquer cidade.';
     } else if (usarIncidencia) {
       nota.textContent = 'Taxa acumulada em ' + periodoAtual + ' sem. por 100 mil hab. (IBGE). Clique em uma cidade para abrir.';
     } else {
@@ -832,10 +843,11 @@ function mostrarEstadoInteiro(uf) {
     umid,
     rt,
     incidencia,
-    avisoEscopo:
-      'Atenção: esta soma considera apenas ' +
-      (qtd === 1 ? 'o município incluído' : 'os ' + qtd + ' municípios incluídos') +
-      ' no painel (' + nomes.join(', ') + '), não representa o total oficial do estado inteiro.',
+    avisoEscopo: qtd > 8
+      ? 'Soma de todos os ' + qtd + ' municípios de ' + nomeEstado + ' com dados disponíveis no InfoDengue.'
+      : 'Atenção: esta soma considera ' +
+        (qtd === 1 ? 'o município incluído' : 'os ' + qtd + ' municípios incluídos') +
+        ' no painel (' + nomes.join(', ') + ').',
   });
   anunciar('Exibindo visão Estado inteiro de ' + nomeEstado + ', somando ' + plural + ' no painel.');
 }
@@ -907,6 +919,11 @@ function atualizarTermometroMapa() {
       }
     });
   });
+
+  const elHeroMunis = $('hero-total-munis');
+  if (elHeroMunis && totalMunis > 0) {
+    elHeroMunis.textContent = totalMunis.toLocaleString('pt-BR') + ' municípios';
+  }
 
   if (termo) {
     if (camadaMapa === 'alerta' && totalMunis > 0) {

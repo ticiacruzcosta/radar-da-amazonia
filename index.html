@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#4B6439">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css?v=46">
+<link rel="stylesheet" href="css/style.css?v=47">
 <script>try{var t=localStorage.getItem('radar_tema_v1');if(t==='escuro'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.tema='escuro';}catch(e){}</script>
 </head>
 <body>
@@ -70,7 +70,7 @@
         </div>
         <div class="hero-provas" aria-label="Resumo da cobertura do projeto">
           <span><strong>9 estados</strong> da Amazônia Legal</span>
-          <span><strong>41 municípios</strong> no painel</span>
+          <span><strong id="hero-total-munis">Todos os municípios</strong> no painel</span>
           <span><strong>100% gratuito</strong> e offline</span>
         </div>
       </div>
@@ -598,7 +598,7 @@
       <div>
         <h2>Perguntas frequentes</h2>
         <details open><summary>Este site substitui uma consulta?</summary><p>Não. É informativo. Havendo sintomas, procure uma UBS ou UPA.</p></details>
-        <details><summary>Quais estados e municípios estão no painel?</summary><p>O painel cobre os 9 estados da Amazônia Legal: Acre (AC), Amapá (AP), Amazonas (AM), Maranhão (MA), Mato Grosso (MT), Pará (PA), Rondônia (RO), Roraima (RR) e Tocantins (TO). Ao todo, são 41 municípios, incluindo todas as capitais e principais cidades de cada estado (no Maranhão, São Luís). Você também pode usar o botão “Ver estado inteiro” para ver a soma dos municípios incluídos naquele estado.</p></details>
+        <details><summary>Quais estados e municípios estão no painel?</summary><p>O painel cobre os 9 estados da Amazônia Legal — Acre (AC), Amapá (AP), Amazonas (AM), Maranhão (MA), Mato Grosso (MT), Pará (PA), Rondônia (RO), Roraima (RR) e Tocantins (TO) — e todos os seus municípios com dados oficiais disponíveis no InfoDengue e IBGE. Você também pode usar o botão “Ver estado inteiro” para ver o total consolidado de cada estado.</p></details>
         <details><summary>De onde vêm os dados?</summary><p>De dados abertos do InfoDengue, atualizados automaticamente toda semana para a Amazônia Legal. As orientações seguem materiais gerais do Ministério da Saúde e do SUS.</p></details>
         <details><summary>Funciona sem internet?</summary><p>Sim. Depois do primeiro acesso, o site guarda os últimos dados consultados no aparelho para você abrir mesmo sem sinal — inclusive a triagem, o checklist e a leitura em áudio.</p></details>
         <details><summary>O site guarda meus dados pessoais?</summary><p>Não. Ele usa só dados públicos por município e não envia nenhuma informação sua para servidores externos.</p></details>
@@ -620,7 +620,7 @@
           <img src="icons/icon.svg" alt="" width="30" height="30">
           <span>Radar da Amazônia</span>
         </a>
-        <p>Feito em Rondônia, para a Amazônia. Cobertura dos 9 estados da Amazônia Legal (AC, AM, AP, MA, MT, PA, RO, RR e TO).</p>
+        <p>Feito em Rondônia, para a Amazônia. Cobertura dos 9 estados da Amazônia Legal (AC, AM, AP, MA, MT, PA, RO, RR e TO) e todos os seus municípios.</p>
       </div>
       <div class="rodape-col">
         <h3>Navegação</h3>
@@ -646,7 +646,7 @@
 </footer>
 
 <script src="js/chart.umd.js"></script>
-<script src="js/charts.js?v=46"></script>
-<script src="js/app.js?v=46"></script>
+<script src="js/charts.js?v=47"></script>
+<script src="js/app.js?v=47"></script>
 </body>
 </html>

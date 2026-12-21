@@ -1,25 +1,17 @@
 """
-Baixa dados de dengue da API pública do InfoDengue para os 9 estados da
-Amazônia Legal e gera:
+Baixa dados de dengue, clima, Rt e incidência da API pública do InfoDengue para
+TODOS os municípios dos 9 estados da Amazônia Legal (AC, AM, AP, MA, MT, PA,
+RO, RR e TO) e gera:
   - data/estados.json          (metadados dos 9 estados)
   - data/estados/<UF>.json     (municípios e séries semanais de cada estado)
-
-Nesta etapa inicial, seleciona a capital + os 4 municípios mais populosos
-de cada estado usando a população oficial do Censo 2022 (API do IBGE).
-No caso do Maranhão (MA), baixa somente a capital por enquanto.
 
 Uso:
     pip install requests
     python scripts/baixar_dados.py           # baixa todos os 9 estados
     python scripts/baixar_dados.py --uf RO   # baixa apenas um estado específico
-
-Fontes oficiais:
-    - Localidades (IBGE): https://servicodados.ibge.gov.br/api/docs/localidades
-    - População Censo 2022 (IBGE / Agregado 4714, variável 93):
-      https://servicodados.ibge.gov.br/api/docs/agregados
-    - Dados epidemiológicos (InfoDengue): https://info.dengue.mat.br/services/api
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date
 import json
 import math
@@ -27,6 +19,7 @@ import os
 from pathlib import Path
 import re
 import tempfile
+import threading
 import time
 from urllib.parse import urlparse
 
@@ -40,13 +33,25 @@ URL_INFODENGUE = "https://info.dengue.mat.br/api/alertcity"
 DOMINIOS_PERMITIDOS = {"servicodados.ibge.gov.br", "info.dengue.mat.br"}
 
 SEMANAS = 20                     # quantas semanas recentes guardar por município
-OUTROS_MAIS_POPULOSOS = 4        # além da capital, quantos municípios mais populosos incluir
+MAX_WORKERS = 6                  # consultas simultâneas respeitosas ao InfoDengue
 TIMEOUT_CONEXAO = 10             # segundos máximos para abrir conexão
 TIMEOUT_LEITURA = 30             # segundos máximos para ler a resposta
 TIMEOUT = (TIMEOUT_CONEXAO, TIMEOUT_LEITURA)
 MAX_BYTES_RESPOSTA = 10 * 1024 * 1024  # limite de 10 MB por resposta HTTP
-PAUSA_SEGUNDOS = 1.0             # pausa base entre requisições para respeitar as APIs
-MAX_NOVAS_TENTATIVAS = 2         # até 2 novas tentativas (3 tentativas no total)
+PAUSA_SEGUNDOS = 0.25            # pausa curta por worker para respeitar as APIs
+MAX_NOVAS_TENTATIVAS = 3         # até 3 novas tentativas (4 tentativas no total)
+
+_thread_local = threading.local()
+
+
+def obter_sessao_thread():
+    """Retorna uma requests.Session isolada por thread para segurança em concorrência."""
+    sessao = getattr(_thread_local, "sessao", None)
+    if sessao is None:
+        sessao = requests.Session()
+        sessao.headers.update({"User-Agent": "RadarDaAmazonia/1.0"})
+        _thread_local.sessao = sessao
+    return sessao
 
 PADRAO_SE = re.compile(r"^\d{6}$")
 PADRAO_SEMANA_FORMATADA = re.compile(r"^SE \d{2}/\d{2}$")
@@ -199,15 +204,13 @@ def buscar_populacao_ibge(sessao, codigo_uf):
 
 def selecionar_municipios(sessao, estado):
     """
-    Seleciona os municípios do estado que serão consultados no InfoDengue:
-    - Para o Maranhão (MA): somente a capital por enquanto.
-    - Para os demais estados: capital + 4 outros municípios mais populosos (IBGE).
+    Retorna todos os municípios do estado (capital primeiro, depois ordenados por
+    população decrescente segundo o Censo 2022 do IBGE).
     """
     uf = estado["sigla"]
     capital = estado["capital"]
     municipios_ibge = listar_municipios_ibge(sessao, uf)
 
-    # Encontra o código IBGE oficial da capital na lista do IBGE
     codigo_capital = next(
         (cod for cod, nome in municipios_ibge.items() if nome.lower() == capital.lower()),
         None,
@@ -216,27 +219,17 @@ def selecionar_municipios(sessao, estado):
     time.sleep(PAUSA_SEGUNDOS)
     populacao = buscar_populacao_ibge(sessao, estado["codigo_ibge"])
 
-    # ATENÇÃO (Maranhão): apenas parte dos municípios do Maranhão pertence à
-    # Amazônia Legal (a oeste do meridiano 44° W). A lista oficial de municípios
-    # maranhenses da Amazônia Legal precisa ser confirmada no IBGE antes de
-    # incluir o interior do estado. Por isso, usamos somente a capital por enquanto.
-    if uf == "MA":
-        if codigo_capital is None:
-            raise ValueError(f"Capital '{capital}' não encontrada na lista do IBGE para MA.")
-        return [(municipios_ibge[codigo_capital], codigo_capital, populacao.get(codigo_capital, 0))]
-
     selecionados = []
     if codigo_capital is not None:
         selecionados.append((municipios_ibge[codigo_capital], codigo_capital, populacao.get(codigo_capital, 0)))
 
-    # Ordena os demais municípios (sem repetir a capital) por população decrescente
     demais = [
         (nome, cod, populacao.get(cod, 0))
         for cod, nome in municipios_ibge.items()
         if cod != codigo_capital
     ]
     demais.sort(key=lambda trio: trio[2], reverse=True)
-    selecionados.extend(demais[:OUTROS_MAIS_POPULOSOS])
+    selecionados.extend(demais)
     return selecionados
 
 
@@ -514,33 +507,40 @@ def main():
             resumo_falhas.append(msg)
             continue
 
-        print(f"[{uf}] Selecionados ({len(lista)}): {', '.join(nome for nome, _, _ in lista)}")
+        print(f"[{uf}] Baixando todos os {len(lista)} municípios ({MAX_WORKERS} workers)...")
         anteriores = carregar_municipios_anteriores(arquivo_uf)
         municipios_uf = {}
         novos_ok_uf = 0
 
-        for nome, codigo, pop_ibge in lista:
+        def baixar_um(trio):
+            nome, codigo, pop_ibge = trio
             time.sleep(PAUSA_SEGUNDOS)
-            try:
-                dado = baixar_dengue_municipio(sessao, codigo, ano, populacao_ibge=pop_ibge)
-                if dado:
-                    municipios_uf[nome] = dado
-                    novos_ok_uf += 1
-                    resumo_ok.append(f"{nome} ({uf})")
-                    print(f"  OK: {nome} ({codigo})")
-                else:
-                    resumo_sem_dados.append(f"{nome} ({uf})")
-                    print(f"  Sem dados no InfoDengue: {nome} ({codigo})")
+            dado = baixar_dengue_municipio(obter_sessao_thread(), codigo, ano, populacao_ibge=pop_ibge)
+            return nome, codigo, dado
+
+        with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
+            futuros = {pool.submit(baixar_um, trio): trio for trio in lista}
+            concluidos = 0
+            for fut in as_completed(futuros):
+                nome, codigo, _ = futuros[fut]
+                concluidos += 1
+                try:
+                    _, _, dado = fut.result()
+                    if dado:
+                        municipios_uf[nome] = dado
+                        novos_ok_uf += 1
+                        resumo_ok.append(f"{nome} ({uf})")
+                    else:
+                        resumo_sem_dados.append(f"{nome} ({uf})")
+                        if nome in anteriores:
+                            municipios_uf[nome] = anteriores[nome]
+                except (requests.RequestException, ValueError) as erro:
+                    msg = f"{nome} ({uf}) [{codigo}]: {erro}"
+                    resumo_falhas.append(msg)
                     if nome in anteriores:
                         municipios_uf[nome] = anteriores[nome]
-                        print(f"    Mantido dado anterior de {nome}.")
-            except (requests.RequestException, ValueError) as erro:
-                msg = f"{nome} ({uf}) [{codigo}]: {erro}"
-                resumo_falhas.append(msg)
-                print(f"  Falhou: {msg}")
-                if nome in anteriores:
-                    municipios_uf[nome] = anteriores[nome]
-                    print(f"    Mantido dado anterior de {nome}.")
+                if concluidos % 25 == 0 or concluidos == len(lista):
+                    print(f"  [{uf}] Progresso: {concluidos}/{len(lista)} ({novos_ok_uf} OK)")
 
         if novos_ok_uf == 0:
             print(f"[{uf}] Nenhum município atualizado. Arquivo anterior (se existir) foi mantido intacto.")
