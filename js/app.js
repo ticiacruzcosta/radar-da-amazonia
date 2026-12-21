@@ -821,9 +821,15 @@ function configurarTriagem() {
   const progEl = $('triagem-progresso');
 
   const atualizarProgressoTriagem = () => {
-    if (!progEl) return;
     const qtd = Object.keys(respostas).length;
-    progEl.textContent = qtd + ' de 5 perguntas respondidas';
+    const pct = Math.round((qtd / 5) * 100);
+    if (progEl) progEl.textContent = qtd + ' de 5 perguntas respondidas';
+    const pctEl = $('triagem-pct');
+    if (pctEl) pctEl.textContent = pct + '%';
+    const fill = $('triagem-fill');
+    if (fill) fill.style.width = pct + '%';
+    const barra = $('triagem-barra');
+    if (barra) barra.setAttribute('aria-valuenow', String(qtd));
   };
 
   botoes.forEach((btn) => {

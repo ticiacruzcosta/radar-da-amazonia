@@ -179,15 +179,20 @@ h2{font-size:clamp(1.25rem,4.5vw,1.55rem);font-weight:800;letter-spacing:-.02em;
 
 /* Triagem interativa (Aba Sintomas) */
 .triagem-card{padding:1.25rem}
-.triagem-topo{margin-bottom:.85rem}
+.triagem-topo{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.55rem}
 .triagem-topo .pequeno{margin:0;font-weight:600;color:var(--tinta)}
-.triagem-lista{display:flex;flex-direction:column;gap:.9rem}
-.triagem-item{border:1px solid var(--borda);border-radius:14px;padding:.95rem 1rem;margin:0;background:#F9F7F1}
-.triagem-item legend{font-size:.94rem;line-height:1.45;color:var(--tinta);padding:0 .25rem;margin-bottom:.65rem;font-weight:500}
-.triagem-opcoes{display:flex;gap:.55rem;flex-wrap:wrap}
-.btn-triagem{flex:1 1 110px;min-height:44px;padding:.45rem 1rem;border-radius:12px;border:1.5px solid #CFC8B6;background:var(--card);color:var(--tinta);font-family:inherit;font-size:.9rem;font-weight:600;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.triagem-barra{height:8px;margin-bottom:1rem}
+.triagem-lista{display:flex;flex-direction:column;gap:.75rem}
+.triagem-item{display:flex;flex-direction:column;gap:.75rem;border:1px solid var(--borda);border-radius:14px;padding:.95rem 1.05rem;background:#F9F7F1;transition:background-color .15s ease,border-color .15s ease}
+.triagem-item:has(.btn-triagem[aria-pressed="true"]){background:var(--verde-caixa-bg);border-color:var(--verde-caixa-borda)}
+.triagem-alarme{border-left:4px solid var(--n4)}
+.triagem-alarme:has(.btn-triagem[data-val="sim"][aria-pressed="true"]){background:var(--rosa-caixa-bg);border-color:var(--rosa-caixa-borda);border-left-color:var(--n4)}
+.triagem-perg{font-size:.94rem;line-height:1.45;color:var(--tinta);margin:0;font-weight:500}
+.triagem-opcoes{display:flex;gap:.5rem;flex-shrink:0}
+.btn-triagem{flex:1 1 0;min-height:44px;padding:.4rem .9rem;border-radius:10px;border:1.5px solid #CFC8B6;background:var(--card);color:var(--tinta);font-family:inherit;font-size:.88rem;font-weight:600;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
 .btn-triagem:hover{background:var(--folha);border-color:var(--floresta)}
 .btn-triagem[aria-pressed="true"]{background:var(--floresta);border-color:var(--floresta);color:#fff}
+.triagem-alarme .btn-triagem[data-val="sim"][aria-pressed="true"]{background:var(--n4);border-color:var(--n4);color:#fff}
 .triagem-acoes{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.15rem}
 .triagem-resultado{margin-top:1.25rem;padding:1.2rem;border-radius:16px;border:1px solid var(--borda);border-left:5px solid var(--floresta);background:var(--verde-caixa-bg)}
 .triagem-resultado[hidden]{display:none}
@@ -203,8 +208,10 @@ h2{font-size:clamp(1.25rem,4.5vw,1.55rem);font-weight:800;letter-spacing:-.02em;
 .btn-emergencia{background:var(--n4);border-color:var(--n4);color:#fff}
 .btn-emergencia:hover{background:#7E1F14;border-color:#7E1F14}
 .triagem-resultado:not([data-urgencia="4"]) .btn-emergencia{display:none}
-.comparativo ul{list-style:none;margin:.6rem 0 0;padding:0;display:flex;flex-direction:column;gap:.5rem}
-.comparativo li{font-size:.9rem;line-height:1.45;color:var(--tinta)}
+.comparativo{border-top:3px solid #4A6638}
+.comparativo:has(.alerta-laranja){border-top-color:var(--n3)}
+.comparativo ul{list-style:none;margin:.75rem 0 0;padding:0;display:flex;flex-direction:column;gap:.5rem}
+.comparativo li{padding:.6rem .8rem;border-radius:10px;background:#F6F4EC;font-size:.9rem;line-height:1.45;color:var(--tinta)}
 .alerta-laranja{background:var(--n3)}
 
 /* Checklist interativo (Aba Prevenção) */
@@ -394,6 +401,8 @@ a:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible,su
   .grade3{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
   .grade2{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
   .checklist-itens{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+  .triagem-item{flex-direction:row;align-items:center;justify-content:space-between;gap:1.25rem;padding:.9rem 1.15rem}
+  .btn-triagem{flex:0 0 88px;min-height:40px}
   .grade3 .card{padding:1.35rem}
 
   .painel{padding:1.45rem 1.65rem}
@@ -491,6 +500,10 @@ a:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible,su
 [data-tema="escuro"] .emergencia-links a{background:rgba(242,122,110,.14);border-color:rgba(242,122,110,.35);color:#FFB3AB}
 [data-tema="escuro"] .emergencia-links a:hover{background:rgba(242,122,110,.24);border-color:#FFB3AB}
 [data-tema="escuro"] .triagem-item,[data-tema="escuro"] .checklist-itens label,[data-tema="escuro"] .quiz-feedback,[data-tema="escuro"] .btn-quiz{background:#212D20}
+[data-tema="escuro"] .triagem-item:has(.btn-triagem[aria-pressed="true"]){background:var(--verde-caixa-bg);border-color:var(--verde-caixa-borda)}
+[data-tema="escuro"] .triagem-alarme:has(.btn-triagem[data-val="sim"][aria-pressed="true"]){background:var(--rosa-caixa-bg);border-color:var(--rosa-caixa-borda);border-left-color:var(--n4)}
+[data-tema="escuro"] .triagem-alarme .btn-triagem[data-val="sim"][aria-pressed="true"]{background:#B02F21;border-color:#B02F21;color:#fff}
+[data-tema="escuro"] .comparativo li{background:rgba(255,255,255,.05)}
 [data-tema="escuro"] .triagem-resultado[data-urgencia="3"]{background:#302318;border-color:#6B482D}
 [data-tema="escuro"] .triagem-resultado[data-urgencia="2"]{background:#2D2715;border-color:#6B5827}
 [data-tema="escuro"] .progresso-barra{background:#2B3829}

@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#4B6439">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css?v=37">
+<link rel="stylesheet" href="css/style.css?v=38">
 <script>try{var t=localStorage.getItem('radar_tema_v1');if(t==='escuro'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.tema='escuro';}catch(e){}</script>
 </head>
 <body>
@@ -190,47 +190,51 @@
       <div class="card triagem-card">
         <div class="triagem-topo">
           <p id="triagem-progresso" class="pequeno" aria-live="polite">0 de 5 perguntas respondidas</p>
+          <strong id="triagem-pct" class="checklist-pct">0%</strong>
+        </div>
+        <div class="progresso-barra triagem-barra" role="progressbar" aria-label="Progresso da triagem" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="triagem-barra">
+          <div class="progresso-fill" id="triagem-fill"></div>
         </div>
         <div id="triagem-perguntas" class="triagem-lista">
-          <fieldset class="triagem-item">
-            <legend>1. Há algum <strong>sinal de alarme</strong> agora? (dor forte na barriga, vômitos que não param, sangramento no nariz/gengiva, tontura/desmaio ou falta de ar)</legend>
+          <div class="triagem-item triagem-alarme" role="group" aria-labelledby="t-p1">
+            <p id="t-p1" class="triagem-perg">1. Há algum <strong>sinal de alarme</strong> agora? (dor forte na barriga, vômitos que não param, sangramento no nariz/gengiva, tontura/desmaio ou falta de ar)</p>
             <div class="triagem-opcoes">
               <button type="button" class="btn-triagem" data-perg="alarme" data-val="sim" aria-pressed="false">Sim</button>
               <button type="button" class="btn-triagem" data-perg="alarme" data-val="nao" aria-pressed="false">Não</button>
             </div>
-          </fieldset>
+          </div>
 
-          <fieldset class="triagem-item">
-            <legend>2. Você está com <strong>febre</strong> ou teve febre nos últimos 7 dias?</legend>
+          <div class="triagem-item" role="group" aria-labelledby="t-p2">
+            <p id="t-p2" class="triagem-perg">2. Você está com <strong>febre</strong> ou teve febre nos últimos 7 dias?</p>
             <div class="triagem-opcoes">
               <button type="button" class="btn-triagem" data-perg="febre" data-val="sim" aria-pressed="false">Sim</button>
               <button type="button" class="btn-triagem" data-perg="febre" data-val="nao" aria-pressed="false">Não</button>
             </div>
-          </fieldset>
+          </div>
 
-          <fieldset class="triagem-item">
-            <legend>3. Sente <strong>calafrios fortes seguidos de suor intenso</strong>?</legend>
+          <div class="triagem-item" role="group" aria-labelledby="t-p3">
+            <p id="t-p3" class="triagem-perg">3. Sente <strong>calafrios fortes seguidos de suor intenso</strong>?</p>
             <div class="triagem-opcoes">
               <button type="button" class="btn-triagem" data-perg="calafrios" data-val="sim" aria-pressed="false">Sim</button>
               <button type="button" class="btn-triagem" data-perg="calafrios" data-val="nao" aria-pressed="false">Não</button>
             </div>
-          </fieldset>
+          </div>
 
-          <fieldset class="triagem-item">
-            <legend>4. Nos últimos 30 dias, esteve em área de <strong>mata, beira de rio, zona rural ou garimpo</strong>?</legend>
+          <div class="triagem-item" role="group" aria-labelledby="t-p4">
+            <p id="t-p4" class="triagem-perg">4. Nos últimos 30 dias, esteve em área de <strong>mata, beira de rio, zona rural ou garimpo</strong>?</p>
             <div class="triagem-opcoes">
               <button type="button" class="btn-triagem" data-perg="mata" data-val="sim" aria-pressed="false">Sim</button>
               <button type="button" class="btn-triagem" data-perg="mata" data-val="nao" aria-pressed="false">Não</button>
             </div>
-          </fieldset>
+          </div>
 
-          <fieldset class="triagem-item">
-            <legend>5. Sente <strong>dor atrás dos olhos</strong>, dor forte no corpo/articulações ou manchas vermelhas na pele?</legend>
+          <div class="triagem-item" role="group" aria-labelledby="t-p5">
+            <p id="t-p5" class="triagem-perg">5. Sente <strong>dor atrás dos olhos</strong>, dor forte no corpo/articulações ou manchas vermelhas na pele?</p>
             <div class="triagem-opcoes">
               <button type="button" class="btn-triagem" data-perg="dorCorpo" data-val="sim" aria-pressed="false">Sim</button>
               <button type="button" class="btn-triagem" data-perg="dorCorpo" data-val="nao" aria-pressed="false">Não</button>
             </div>
-          </fieldset>
+          </div>
         </div>
 
         <div class="triagem-acoes">
@@ -514,7 +518,7 @@
 </footer>
 
 <script src="js/chart.umd.js"></script>
-<script src="js/charts.js?v=37"></script>
-<script src="js/app.js?v=37"></script>
+<script src="js/charts.js?v=38"></script>
+<script src="js/app.js?v=38"></script>
 </body>
 </html>
